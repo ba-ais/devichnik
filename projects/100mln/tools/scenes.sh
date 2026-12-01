@@ -20,3 +20,16 @@ gen 11_analyst "Office of a financial intelligence analyst: a stern middle-aged 
 gen 12_final "Close-up: the character sits on the floor among duffel bags of money, looking straight into the camera, tense, magenta neon light from the window, dramatic." &
 wait
 ls $OUT
+
+# --- v2: reaction shots ---
+gen 13_shock "Extreme close-up of the character's face, mouth open in shock, sweat drops, the red-orange mirrored glasses reflecting stacks of cash, magenta neon rim light, dark room." &
+gen 14_drag "The character drags a huge heavy black duffel bag across the apartment floor with both hands, leaning back with all his weight, straining face, sweat flying, comic exaggeration." &
+gen 15_crushed "Comic scene: the character lies flat on the floor, squashed under an enormous pile of black duffel bags overflowing with banknotes, only his head, glasses and one hand sticking out, dazed face." &
+gen 16_paranoid "The character peeks through the slats of window blinds with two fingers, paranoid expression, magenta neon light striping his face, night." &
+wait
+gen 17_smirk "Medium close-up: the character smirks slyly, one eyebrow raised over his glasses, holding a small neat bundle of banknotes, feeling clever, warm lamp light." &
+gen 18_smug "Inside a different bank branch: the character confidently slides a small bundle of cash across the counter to a male teller, smug grin, daytime light." &
+gen 19_screen "Close-up of a computer monitor in a dim office: a bank transaction report table with one row highlighted in red and a small ID photo of the main character (cartoon, glasses) in the corner. Reflection of fluorescent light on the screen." &
+gen 20_sweat "Extreme close-up of the character's face, very nervous, big sweat drop running down the temple, red alert light reflected in his glasses, dark background." &
+wait
+ls $OUT | wc -l

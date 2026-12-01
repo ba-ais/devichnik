@@ -9,37 +9,51 @@ HANDLE = "@itaalaybekov"
 
 # id, kind, start, duration, data
 SCENES = [
-    ("room",    "img",    0.0,  5.0, {"src": "01_room"}),
-    ("sit",     "img",    5.0,  4.0, {"src": "02_sit"}),
-    ("title",   "title",  9.0,  4.0, {"src": "03_yard"}),
-    ("lift",    "img",   13.0,  4.0, {"src": "04_lift", "hud": True, "tag": "ПРОБЛЕМА 1"}),
-    ("weight",  "weight",17.0, 16.0, {}),
-    ("bills",   "bait",  33.0,  8.0, {"src": "05_bills", "hud": True, "tag": "ПРОБЛЕМА 2"}),
-    ("lamp",    "img",   41.0,  5.0, {"src": "06_lamp", "hud": True}),
+    ("room",    "img",    0.0,  2.6, {"src": "01_room", "hook": True}),
+    ("shock",   "img",    2.6,  2.4, {"src": "13_shock", "punch": [0.1], "flash": True}),
+    ("sit",     "img",    5.0,  4.0, {"src": "02_sit", "punch": [2.2]}),
+    ("title",   "title",  9.0,  4.0, {"src": "03_yard", "flash": True, "shake": [0.15]}),
+    ("lift",    "img",   13.0,  4.0, {"src": "04_lift", "hud": True, "tag": "ПРОБЛЕМА 1", "punch": [1.5]}),
+    ("w20",     "weight",17.0,  6.5, {"part": "a"}),
+    ("w100",    "weight",23.5,  3.0, {"part": "b"}),
+    ("drag",    "img",   26.5,  2.5, {"src": "14_drag", "big": ("100 КГ", 0.2), "punch": [0.2]}),
+    ("w500",    "weight",29.0,  2.0, {"part": "c", "flash": True}),
+    ("crushed", "img",   31.0,  2.0, {"src": "15_crushed", "big": ("500 КГ", 0.1), "shake": [0.05]}),
+    ("bills",   "bait",  33.0,  5.0, {"src": "05_bills", "hud": True, "tag": "ПРОБЛЕМА 2", "flash": True}),
+    ("lamp",    "img",   38.0,  3.5, {"src": "06_lamp", "hud": True, "punch": [1.6]}),
+    ("blinds",  "img",   41.5,  4.5, {"src": "16_paranoid", "hud": True, "punch": [2.5]}),
     ("rule",    "rule",  46.0,  3.0, {}),
-    ("drive",   "img",   49.0,  4.0, {"src": "07_drive", "hud": True, "tag": "ДЕНЬ 2"}),
+    ("drive",   "img",   49.0,  4.0, {"src": "07_drive", "hud": True, "tag": "ДЕНЬ 2", "flash": True}),
     ("bank",    "img",   53.0,  2.8, {"src": "08_bank", "hud": True}),
-    ("teller",  "img",   55.8,  2.7, {"src": "09_teller", "hud": True}),
+    ("teller",  "img",   55.8,  2.7, {"src": "09_teller", "hud": True, "punch": [1.5]}),
     ("report",  "report",58.5,  5.5, {}),
-    ("plan",    "plan",  64.0,  6.0, {}),
-    ("next",    "deps",  70.0,  2.5, {"src": "10_next", "hud": True}),
-    ("struct",  "struct",72.5,  4.5, {}),
-    ("analyst", "img",   77.0,  4.0, {"src": "11_analyst", "hud": True, "susp": (35, 60)}),
-    ("final",   "final", 81.0,  6.0, {"src": "12_final"}),
+    ("smirk",   "img",   64.0,  2.0, {"src": "17_smirk", "hud": True, "punch": [0.8]}),
+    ("plan",    "plan",  66.0,  4.0, {"fast": True}),
+    ("next",    "deps",  70.0,  1.3, {"src": "10_next", "hud": True}),
+    ("smug",    "deps2", 71.3,  1.2, {"src": "18_smug", "hud": True}),
+    ("struct",  "struct",72.5,  4.5, {"flash": True, "shake": [0.2]}),
+    ("analyst", "img",   77.0,  2.0, {"src": "11_analyst", "hud": True, "susp": (35, 50)}),
+    ("screen",  "img",   79.0,  2.0, {"src": "19_screen", "hud": True, "susp": (50, 70), "punch": [0.8], "shake": [0.8]}),
+    ("sweat",   "img",   81.0,  2.0, {"src": "20_sweat", "punch": [0.1]}),
+    ("final",   "final", 83.0,  4.0, {"src": "12_final", "flash": True}),
 ]
 TOTAL = SCENES[-1][2] + SCENES[-1][3]
 
 # sound effects: (file, time, volume)
 SFX = [
-    ("whoosh-cinematic", 8.8, 0.7), ("impact-bass-1", 9.1, 0.8),
-    ("pop", 13.2, 0.5), ("whoosh-short", 17.0, 0.5), ("typing", 18.5, 0.35),
-    ("impact-bass-2", 29.2, 0.9), ("whoosh-short", 33.0, 0.5), ("ping", 36.0, 0.6),
-    ("glitch-1", 46.0, 0.6), ("whoosh", 49.0, 0.5), ("chime", 53.0, 0.4),
-    ("whoosh-short", 58.5, 0.5), ("impact-bass-1", 61.6, 0.8),
-    ("click", 65.3, 0.5), ("click", 65.8, 0.5), ("click", 66.3, 0.5), ("click", 66.8, 0.5),
-    ("pop", 70.3, 0.5), ("pop", 70.9, 0.5), ("pop", 71.5, 0.5), ("pop", 72.0, 0.5),
+    ("riser", 0.0, 0.35), ("impact-bass-1", 2.6, 0.8), ("whoosh-short", 5.0, 0.4), ("pop", 7.2, 0.5),
+    ("whoosh-cinematic", 8.8, 0.7), ("impact-bass-2", 9.1, 0.8),
+    ("pop", 13.2, 0.5), ("whoosh-short", 14.5, 0.4), ("whoosh-short", 17.0, 0.5), ("typing", 19.1, 0.35),
+    ("ping", 21.6, 0.5), ("whoosh-short", 23.5, 0.5), ("impact-bass-1", 26.7, 0.8),
+    ("whoosh-cinematic", 28.8, 0.6), ("impact-bass-2", 29.05, 0.9), ("impact-bass-1", 31.05, 0.9),
+    ("whoosh-short", 33.0, 0.5), ("ping", 36.0, 0.6), ("whoosh-short", 38.0, 0.4), ("pop", 39.6, 0.4),
+    ("whoosh-short", 41.5, 0.4), ("glitch-1", 46.0, 0.6), ("whoosh", 49.0, 0.5), ("chime", 53.0, 0.4),
+    ("pop", 57.3, 0.4), ("whoosh-short", 58.5, 0.5), ("impact-bass-1", 61.6, 0.8),
+    ("sparkle", 64.0, 0.5), ("whoosh-short", 66.0, 0.4),
+    ("click", 66.9, 0.5), ("click", 67.25, 0.5), ("click", 67.6, 0.5), ("click", 67.95, 0.5),
+    ("pop", 70.2, 0.5), ("pop", 70.7, 0.5), ("pop", 71.45, 0.5), ("pop", 71.9, 0.5),
     ("glitch-2", 72.5, 0.7), ("error", 74.0, 0.5), ("notification", 77.2, 0.6),
-    ("riser", 79.0, 0.5), ("impact-bass-2", 81.0, 0.8),
+    ("glitch-3", 79.0, 0.6), ("impact-bass-1", 79.8, 0.7), ("riser", 81.0, 0.45), ("impact-bass-2", 83.0, 0.8),
 ]
 
 css = []
@@ -78,14 +92,16 @@ def tag(sid, start, text):
     js.append(f'tl.fromTo("#{sid}-tag", {{opacity: 0, x: -20}}, {{opacity: 1, x: 0, duration: 0.25, ease: "power3.out"}}, {start + 0.3});')
 
 for sid, kind, start, dur, d in SCENES:
-    html.append(f'<div id="{sid}" class="clip scene {kind}" data-start="{start}" data-duration="{dur}" data-track-index="0" data-layout-allow-overflow>')
-    if kind in ("img", "bait", "deps", "title", "final"):
+    html.append(f'<div id="{sid}" class="clip scene {kind}" data-start="{start}" data-duration="{dur}" data-track-index="0" data-layout-allow-overflow><div id="{sid}-shk" class="shk">')
+    if kind in ("img", "bait", "deps", "deps2", "title", "final"):
         img(sid, start, dur, d["src"])
     if d.get("hud"):
         s = d.get("susp", (0, None))
         if kind == "deps":
-            hud(sid, start, dur, deps=[start + 0.2, start + 0.8, start + 1.4, start + 2.0])
-        elif sid in ("analyst",):
+            hud(sid, start, dur, deps=[start + 0.2, start + 0.7])
+        elif kind == "deps2":
+            hud(sid, start, dur, cash=99_000_000, bank=1_000_000, deps=[start + 0.15, start + 0.6])
+        elif "susp" in d:
             hud(sid, start, dur, cash=98_000_000, bank=2_000_000, susp=s[0], susp_to=s[1])
         else:
             hud(sid, start, dur)
@@ -108,26 +124,30 @@ for sid, kind, start, dur, d in SCENES:
         js.append(f'tl.fromTo("#{sid}-bait", {{opacity: 0, y: 20}}, {{opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}}, {start + 3.2});')
 
     if kind == "weight":
+        part = d["part"]
         cells = "".join(f'<i id="{sid}-c{i}"></i>' for i in range(100))
-        html.append(f'''<div class="paper"></div>
-        <div class="kicker dark" id="{sid}-k">ПРОБЛЕМА 1 · ВЕС</div>
-        <div id="{sid}-one" class="onebill"><b></b><span>1 купюра ≈ 1 грамм</span></div>
-        <div id="{sid}-grid" class="grid">{cells}</div>
-        <div id="{sid}-l1" class="wline"><span>100 млн пятитысячными</span><strong>= 20 000 купюр</strong><em>20 кг</em></div>
-        <div id="{sid}-l2" class="wline"><span>а тысячными</span><strong>= 100 000 купюр</strong><em>100 кг</em></div>
-        <div id="{sid}-l3" class="wline final-w"><span class="kicker dark">А ДВУХСОТКАМИ?</span><b>ПОЛ<em>ТОННЫ</em></b><small>500 000 купюр ≈ 500 кг</small></div>''')
-        js += [
-            f'tl.fromTo("#{sid}-one", {{opacity: 0, scale: 0.6}}, {{opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)"}}, {start + 0.3});',
-            f'tl.to("#{sid}-one", {{opacity: 0, duration: 0.25}}, {start + 3.6});',
-            f'tl.fromTo("#{sid}-grid i", {{opacity: 0, scale: 0.3}}, {{opacity: 1, scale: 1, duration: 0.2, stagger: 0.012, ease: "power2.out"}}, {start + 3.8});',
-            f'tl.fromTo("#{sid}-l1", {{opacity: 0, y: 30}}, {{opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}}, {start + 4.2});',
-            f'tl.to("#{sid}-l1", {{opacity: 0, duration: 0.25}}, {start + 6.9});',
-            f'tl.to("#{sid}-grid", {{scale: 0.82, duration: 0.5, ease: "power2.inOut"}}, {start + 6.9});',
-            f'tl.to("#{sid}-grid i", {{backgroundColor: "#c9a86a", duration: 0.3, stagger: 0.004}}, {start + 7.0});',
-            f'tl.fromTo("#{sid}-l2", {{opacity: 0, y: 30}}, {{opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}}, {start + 7.1});',
-            f'tl.to(["#{sid}-l2", "#{sid}-grid"], {{opacity: 0, duration: 0.25}}, {start + 11.9});',
-            f'tl.fromTo("#{sid}-l3", {{opacity: 0, scale: 1.3}}, {{opacity: 1, scale: 1, duration: 0.35, ease: "power4.out"}}, {start + 12.2});',
-        ]
+        html.append(f'<div class="paper"></div><div class="kicker dark" id="{sid}-k">ПРОБЛЕМА 1 · ВЕС</div>')
+        if part == "a":
+            html.append(f'''<div id="{sid}-one" class="onebill"><b></b><span>1 купюра ≈ 1 грамм</span></div>
+            <div id="{sid}-grid" class="grid">{cells}</div>
+            <div id="{sid}-l1" class="wline"><span>100 млн пятитысячными</span><strong>= 20 000 купюр</strong><em>20 кг</em></div>''')
+            js += [
+                f'tl.fromTo("#{sid}-one", {{opacity: 0, scale: 0.6}}, {{opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)"}}, {start + 0.15});',
+                f'tl.to("#{sid}-one", {{opacity: 0, duration: 0.2}}, {start + 2.0});',
+                f'tl.fromTo("#{sid}-grid i", {{opacity: 0, scale: 0.3}}, {{opacity: 1, scale: 1, duration: 0.15, stagger: 0.008, ease: "power2.out"}}, {start + 2.1});',
+                f'tl.fromTo("#{sid}-l1", {{opacity: 0, y: 30}}, {{opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}}, {start + 2.6});',
+                f'tl.fromTo("#{sid}-l1 em", {{scale: 1}}, {{scale: 1.15, duration: 0.12, yoyo: true, repeat: 1}}, {start + 4.6});',
+            ]
+        elif part == "b":
+            html.append(f'''<div id="{sid}-grid" class="grid tan">{cells}</div>
+            <div id="{sid}-l2" class="wline"><span>а тысячными</span><strong>= 100 000 купюр</strong><em>100 кг</em></div>''')
+            js += [
+                f'tl.fromTo("#{sid}-grid", {{scale: 0.6, opacity: 0}}, {{scale: 1, opacity: 1, duration: 0.3, ease: "back.out(1.6)"}}, {start + 0.05});',
+                f'tl.fromTo("#{sid}-l2", {{opacity: 0, y: 30}}, {{opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}}, {start + 0.3});',
+            ]
+        else:
+            html.append(f'''<div id="{sid}-l3" class="wline final-w"><span class="kicker dark">А ДВУХСОТКАМИ?</span><b>ПОЛ<em>ТОННЫ</em></b><small>500 000 купюр ≈ 500 кг</small></div>''')
+            js.append(f'tl.fromTo("#{sid}-l3", {{opacity: 0, scale: 1.5}}, {{opacity: 1, scale: 1, duration: 0.25, ease: "power4.out"}}, {start + 0.05});')
 
     if kind == "rule":
         html.append(f'''<div class="ink"></div><div class="center-block">
@@ -157,12 +177,15 @@ for sid, kind, start, dur, d in SCENES:
         js.append(f'tl.fromTo("#{sid}-t", {{opacity: 0, y: 20}}, {{opacity: 1, y: 0, duration: 0.3}}, {start + 0.1});')
         js.append(f'tl.fromTo("#{sid}-line", {{scaleX: 0}}, {{scaleX: 1, duration: 0.5, ease: "power2.out"}}, {start + 0.6});')
         for i in range(4):
-            js.append(f'tl.fromTo("#{sid}-b{i}", {{scaleY: 0}}, {{scaleY: 1, duration: 0.35, ease: "back.out(1.6)"}}, {start + 1.3 + 0.5 * i});')
-        js.append(f'tl.fromTo("#{sid}-u", {{opacity: 0}}, {{opacity: 1, duration: 0.3}}, {start + 3.6});')
+            js.append(f'tl.fromTo("#{sid}-b{i}", {{scaleY: 0}}, {{scaleY: 1, duration: 0.3, ease: "back.out(1.6)"}}, {start + 0.9 + 0.35 * i});')
+        js.append(f'tl.fromTo("#{sid}-u", {{opacity: 0}}, {{opacity: 1, duration: 0.3}}, {start + 2.6});')
 
     if kind == "deps":
+        html.append(f'<div id="{sid}-chip" class="chip">ВКЛАД 2 · БАНК 2<b>500 000</b></div>')
+        js.append(f'tl.fromTo("#{sid}-chip", {{opacity: 0, scale: 0.7}}, {{opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)"}}, {start + 0.6});')
+    if kind == "deps2":
         html.append(f'<div id="{sid}-chip" class="chip">ВКЛАД 4 · БАНК 4<b>500 000</b></div>')
-        js.append(f'tl.fromTo("#{sid}-chip", {{opacity: 0, scale: 0.7}}, {{opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)"}}, {start + 1.9});')
+        js.append(f'tl.fromTo("#{sid}-chip", {{opacity: 0, scale: 0.7}}, {{opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)"}}, {start + 0.5});')
 
     if kind == "struct":
         html.append(f'''<div class="ink"></div><div class="center-block">
@@ -182,10 +205,23 @@ for sid, kind, start, dur, d in SCENES:
           <h1 id="{sid}-h" class="big q">СПРЯТАТЬ<br><span>или</span><br><em>ПОТРАТИТЬ?</em></h1>
           <p id="{sid}-p" class="sub">Пиши в комментах 👇</p>
           <div id="{sid}-cta" class="cta">{HANDLE}<small>Подпишись — часть 2 скоро</small></div></div>''')
-        js.append(f'tl.fromTo("#{sid}-h", {{opacity: 0, scale: 1.3}}, {{opacity: 1, scale: 1, duration: 0.35, ease: "power4.out"}}, {start + 1.2});')
-        js.append(f'tl.fromTo("#{sid}-p", {{opacity: 0}}, {{opacity: 1, duration: 0.3}}, {start + 2.2});')
-        js.append(f'tl.fromTo("#{sid}-cta", {{opacity: 0, y: 30}}, {{opacity: 1, y: 0, duration: 0.35, ease: "back.out(1.6)"}}, {start + 3.2});')
-    html.append("</div>")
+        js.append(f'tl.fromTo("#{sid}-h", {{opacity: 0, scale: 1.3}}, {{opacity: 1, scale: 1, duration: 0.35, ease: "power4.out"}}, {start + 0.3});')
+        js.append(f'tl.fromTo("#{sid}-p", {{opacity: 0}}, {{opacity: 1, duration: 0.3}}, {start + 1.0});')
+        js.append(f'tl.fromTo("#{sid}-cta", {{opacity: 0, y: 30}}, {{opacity: 1, y: 0, duration: 0.35, ease: "back.out(1.6)"}}, {start + 1.6});')
+    if d.get("hook"):
+        html.append(f'''<div class="shade"></div><div id="{sid}-hook" class="hook"><span>ТЫ ТОЛЬКО ЧТО УКРАЛ</span><b>100 000 000</b><em>СОМОВ</em></div>''')
+        js.append(f'tl.fromTo("#{sid}-hook", {{opacity: 1, scale: 1}}, {{scale: 1.04, duration: {dur}, ease: "none"}}, {start});')
+    if d.get("big"):
+        txt, t = d["big"]
+        html.append(f'<div id="{sid}-big" class="bigchip">{txt}</div>')
+        js.append(f'tl.fromTo("#{sid}-big", {{opacity: 0, scale: 2.2, rotation: -8}}, {{opacity: 1, scale: 1, rotation: -4, duration: 0.22, ease: "power4.in"}}, {start + t});')
+    for t in d.get("punch", []):
+        js.append(f'tl.fromTo("#{sid}-bg", {{scale: 1}}, {{scale: 1.14, duration: 0.18, ease: "power3.out"}}, {start + t});')
+    for t in d.get("shake", []):
+        js.append(f'tl.fromTo("#{sid}-shk", {{x: 0, y: 0}}, {{keyframes: [{{x: -18, y: 8}}, {{x: 14, y: -10}}, {{x: -8, y: 6}}, {{x: 0, y: 0}}], duration: 0.3, ease: "none"}}, {start + t});')
+    if d.get("flash"):
+        js.append(f'tl.fromTo("#flash", {{opacity: 0.85}}, {{opacity: 0, duration: 0.25, ease: "power2.out"}}, {start});')
+    html.append("</div></div>")
 
 import subprocess as _sp
 def _dur(f):
@@ -220,9 +256,18 @@ page = f'''<!doctype html>
       .title .center-block {{ justify-content: flex-start; top: 340px; }}
       .final .center-block {{ justify-content: flex-end; top: 700px; bottom: 680px; gap: 14px; }}
       .final .shade {{ background: linear-gradient(180deg, rgba(10,8,12,.2), rgba(10,8,12,.2) 35%, rgba(10,8,12,.85) 62%, rgba(10,8,12,.85)); }}
+      .shk {{ position: absolute; inset: 0; }}
+      #flash {{ position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 50; pointer-events: none; }}
+      .hook {{ position: absolute; left: 120px; right: 192px; top: 330px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; text-shadow: 0 6px 30px rgba(0,0,0,.6); }}
+      .hook span {{ font-size: 46px; font-weight: 900; letter-spacing: -.01em; }}
+      .hook b {{ font-size: 118px; font-weight: 900; letter-spacing: -.04em; line-height: 1; color: #fff; }}
+      .hook em {{ font-style: normal; font-size: 84px; font-weight: 900; color: var(--hot); line-height: 1; }}
+      .bigchip {{ position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; top: 420px; background: var(--hot); color: #fff; font-weight: 900; font-size: 120px; padding: 6px 34px; border-radius: 18px; letter-spacing: -.03em; box-shadow: 0 10px 40px rgba(0,0,0,.5); }}
+      .grid.tan i {{ background: #c9a86a; }}
+      #room .shade {{ background: linear-gradient(180deg, rgba(10,8,12,.75), rgba(10,8,12,.2) 45%, rgba(10,8,12,0)); }}
       .kicker {{ font-family: "JetBrains Mono", monospace; font-size: 22px; letter-spacing: .14em; color: var(--hot); }}
       .kicker.dark {{ color: #6f675d; }}
-      .scene > .kicker.dark {{ position: absolute; top: 320px; left: 0; right: 0; text-align: center; }}
+      .shk > .kicker.dark {{ position: absolute; top: 350px; left: 0; right: 0; text-align: center; }}
       .big {{ font-weight: 900; font-size: 92px; line-height: .95; letter-spacing: -.03em; text-transform: uppercase; }}
       .big em, .big.q em {{ font-style: normal; color: var(--hot); }}
       .big.q {{ font-size: 84px; }} .big.q span {{ font-size: 48px; font-weight: 700; opacity: .85; text-transform: none; }}
@@ -265,10 +310,12 @@ page = f'''<!doctype html>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="{TOTAL}" data-width="1080" data-height="1920">
       {"".join(html)}
+      <div id="flash" data-layout-allow-occlusion data-layout-ignore></div>
     </div>
     <script>
       const fmt = (n) => Math.round(n).toLocaleString("ru-RU").replace(/\\s/g, "\\u202f");
       const tl = gsap.timeline({{ paused: true }});
+      tl.set("#flash", {{opacity: 0}}, 0);
       {chr(10).join("      " + l for l in js if "tl.call" not in l)}
       window.__timelines["main"] = tl;
     </script>
