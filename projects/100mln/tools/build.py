@@ -53,7 +53,7 @@ SFX = [  # (file, time, volume) — kept under the voice
     ("impact-bass-1", 59.8, 0.6), ("sparkle", 61.1, 0.35), ("whoosh-short", 62.4, 0.3),
     ("click", 63.2, 0.35), ("click", 63.55, 0.35), ("click", 63.9, 0.35), ("click", 64.25, 0.35),
     ("pop", 67.0, 0.35), ("pop", 67.5, 0.35), ("pop", 68.05, 0.35), ("pop", 68.5, 0.35),
-    ("glitch-2", 68.9, 0.5), ("error", 70.5, 0.35), ("notification", 75.9, 0.45), ("glitch-3", 76.9, 0.45),
+    ("notification", 75.9, 0.45), ("glitch-3", 76.9, 0.45),
     ("impact-bass-1", 76.95, 0.55), ("riser", 79.6, 0.3), ("impact-bass-2", 82.55, 0.65), ("impact-bass-1", 85.0, 0.55),
 ]
 
