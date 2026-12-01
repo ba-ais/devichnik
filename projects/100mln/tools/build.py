@@ -82,10 +82,53 @@ def hud(sid, start, dur, cash=100_000_000, bank=0, susp=0, susp_to=None, deps=No
             js.append(f'''{{ const o = {{c: {cash - 500_000 * i}, b: {bank + 500_000 * i}}}; tl.to(o, {{c: {c}, b: {b}, duration: 0.35, ease: "power2.out",
               onUpdate: () => {{ document.querySelector("#{sid}-cash").textContent = fmt(o.c); document.querySelector("#{sid}-bank").textContent = fmt(o.b); }} }}, {t}); }}''')
 
+import json as _json
+CUTMETA = _json.loads((ROOT / "video/assets/cut/meta.json").read_text()) if (ROOT / "video/assets/cut/meta.json").exists() else {}
+MOTION = {"08_bank": "walk", "10_next": "walk", "13_shock": "nervous", "20_sweat": "nervous", "14_drag": "strain", "04_lift": "strain"}
+NEON = {"01_room", "02_sit", "03_yard", "04_lift", "13_shock", "16_paranoid", "12_final", "07_drive", "05_bills"}
+
+SKIPCUT = {"13_shock", "20_sweat", "10_next"}
+
 def img(sid, start, dur, src, zoom=(1.0, 1.08)):
-    html.append(f'''
+    m = None if src in SKIPCUT else CUTMETA.get(src)
+    if not m:
+        html.append(f'''
       <div id="{sid}-bg" class="bg"><img id="{sid}-img" src="assets/scenes/{src}.png" alt="" /></div>''')
-    js.append(f'tl.fromTo("#{sid}-img", {{scale: {zoom[0]}}}, {{scale: {zoom[1]}, duration: {dur}, ease: "none"}}, {start});')
+        js.append(f'tl.fromTo("#{sid}-img", {{scale: {zoom[0]}}}, {{scale: {zoom[1]}, duration: {dur}, ease: "none"}}, {start});')
+        k = MOTION.get(src)
+        if k == "nervous":
+            js.append(f'tl.fromTo("#{sid}-img", {{x: -3, y: 2}}, {{x: 3, y: -2, duration: 0.08, ease: "none", yoyo: true, repeat: {max(1, int(dur / 0.08))}}}, {start});')
+        elif k == "walk":
+            js.append(f'tl.fromTo("#{sid}-img", {{y: 0}}, {{y: -7, duration: 0.3, ease: "sine.inOut", yoyo: true, repeat: {max(1, int(dur / 0.3))}}}, {start});')
+    else:
+        org = f"{m['ox']}% {m['oy']}%"
+        html.append(f'''
+      <div id="{sid}-bg" class="bg"><img id="{sid}-img" src="assets/plate/{src}.jpg" alt="" style="transform-origin: {org}" />
+        <div id="{sid}-cw" class="cutwrap" style="transform-origin: {org}"><img id="{sid}-cut" class="cut" src="assets/cut/{src}.png" alt="" style="transform-origin: {org}" /></div></div>''')
+        js.append(f'tl.fromTo("#{sid}-img", {{scale: 1}}, {{scale: 1.035, duration: {dur}, ease: "none"}}, {start});')
+        js.append(f'tl.fromTo("#{sid}-cut", {{scale: 1.01}}, {{scale: 1.085, duration: {dur}, ease: "none"}}, {start});')
+        kind = MOTION.get(src, "breathe")
+        if kind == "walk":
+            n = max(1, int(dur / 0.3))
+            js.append(f'tl.fromTo("#{sid}-cw", {{y: 0, rotation: -0.4}}, {{y: -8, rotation: 0.4, duration: 0.3, ease: "sine.inOut", yoyo: true, repeat: {n}}}, {start});')
+        elif kind == "nervous":
+            n = max(1, int(dur / 0.09))
+            js.append(f'tl.fromTo("#{sid}-cw", {{x: -2, y: 1}}, {{x: 2, y: -1, duration: 0.09, ease: "none", yoyo: true, repeat: {n}}}, {start});')
+        elif kind == "strain":
+            n = max(1, int(dur / 0.16))
+            js.append(f'tl.fromTo("#{sid}-cw", {{x: -3, scaleY: 0.995}}, {{x: 3, scaleY: 1.005, duration: 0.16, ease: "sine.inOut", yoyo: true, repeat: {n}}}, {start});')
+        else:
+            n = max(1, int(dur / 1.3))
+            js.append(f'tl.fromTo("#{sid}-cw", {{scaleY: 1, scaleX: 1}}, {{scaleY: 1.018, scaleX: 1.006, duration: 1.3, ease: "sine.inOut", yoyo: true, repeat: {n}}}, {start});')
+    if src in NEON:
+        html.append(f'<div id="{sid}-neon" class="neon"></div>')
+        steps = []
+        t = 0.0; i = 0
+        while t < dur:
+            v = [0.55, 0.9, 0.35, 0.8, 0.95, 0.5, 0.85][i % 7]
+            steps.append(f'{{opacity: {v}, duration: {[0.12, 0.5, 0.06, 0.3, 0.8, 0.07, 0.4][i % 7]}}}')
+            t += [0.12, 0.5, 0.06, 0.3, 0.8, 0.07, 0.4][i % 7]; i += 1
+        js.append(f'tl.fromTo("#{sid}-neon", {{opacity: 0.7}}, {{keyframes: [{", ".join(steps)}], ease: "none"}}, {start});')
 
 def tag(sid, start, text):
     html.append(f'<div id="{sid}-tag" class="tag">{text}</div>')
@@ -257,6 +300,9 @@ page = f'''<!doctype html>
       .final .center-block {{ justify-content: flex-end; top: 700px; bottom: 680px; gap: 14px; }}
       .final .shade {{ background: linear-gradient(180deg, rgba(10,8,12,.2), rgba(10,8,12,.2) 35%, rgba(10,8,12,.85) 62%, rgba(10,8,12,.85)); }}
       .shk {{ position: absolute; inset: 0; }}
+      .cutwrap {{ position: absolute; inset: 0; }}
+      .cut {{ width: 100%; height: 100%; object-fit: cover; }}
+      .neon {{ position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 25%, rgba(255,45,170,.28), rgba(255,45,170,0) 60%); mix-blend-mode: screen; pointer-events: none; }}
       #flash {{ position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 50; pointer-events: none; }}
       .hook {{ position: absolute; left: 120px; right: 192px; top: 330px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; text-shadow: 0 6px 30px rgba(0,0,0,.6); }}
       .hook span {{ font-size: 46px; font-weight: 900; letter-spacing: -.01em; }}
