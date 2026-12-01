@@ -4,7 +4,9 @@ Retime the film by editing START/DUR here (e.g. to match the voice), then rerun.
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "video" / "index.html"
+import os
+VARIANT = os.environ.get("VARIANT", "")  # "static" = no character animation, no music
+OUT = ROOT / ("video_static" if VARIANT == "static" else "video") / "index.html"
 HANDLE = "@itaalaybekov"
 
 # id, kind, start, duration, data
@@ -89,12 +91,12 @@ NEON = {"01_room", "02_sit", "03_yard", "04_lift", "13_shock", "16_paranoid", "1
 SKIPCUT = {"13_shock", "20_sweat", "10_next"}
 
 def img(sid, start, dur, src, zoom=(1.0, 1.08)):
-    m = None if src in SKIPCUT else CUTMETA.get(src)
+    m = None if (src in SKIPCUT or VARIANT == "static") else CUTMETA.get(src)
     if not m:
         html.append(f'''
       <div id="{sid}-bg" class="bg"><img id="{sid}-img" src="assets/scenes/{src}.png" alt="" /></div>''')
         js.append(f'tl.fromTo("#{sid}-img", {{scale: {zoom[0]}}}, {{scale: {zoom[1]}, duration: {dur}, ease: "none"}}, {start});')
-        k = MOTION.get(src)
+        k = None if VARIANT == "static" else MOTION.get(src)
         if k == "nervous":
             js.append(f'tl.fromTo("#{sid}-img", {{x: -3, y: 2}}, {{x: 3, y: -2, duration: 0.08, ease: "none", yoyo: true, repeat: {max(1, int(dur / 0.08))}}}, {start});')
         elif k == "walk":
@@ -299,7 +301,7 @@ if CAPS.exists():
     html.append("</div>")
     html.append('<audio id="vo" class="clip" src="assets/voice.wav" data-start="0" data-duration="90.4" data-track-index="1" data-volume="1"></audio>')
 MUSIC = ROOT / "video/assets/music.wav"
-if MUSIC.exists():
+if MUSIC.exists() and VARIANT != "static":
     html.append(f'<audio id="bgm" class="clip" src="assets/music.wav" data-start="0" data-duration="{TOTAL}" data-track-index="4" data-volume="1.2" data-fade-in="0.5" data-fade-out="1.5"></audio>')
 
 import subprocess as _sp
