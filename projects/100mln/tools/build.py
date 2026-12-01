@@ -8,52 +8,51 @@ OUT = ROOT / "video" / "index.html"
 HANDLE = "@itaalaybekov"
 
 # id, kind, start, duration, data
-SCENES = [
-    ("room",    "img",    0.0,  2.6, {"src": "01_room", "hook": True}),
-    ("shock",   "img",    2.6,  2.4, {"src": "13_shock", "punch": [0.1], "flash": True}),
-    ("sit",     "img",    5.0,  4.0, {"src": "02_sit", "punch": [2.2]}),
-    ("title",   "title",  9.0,  4.0, {"src": "03_yard", "flash": True, "shake": [0.15]}),
-    ("lift",    "img",   13.0,  4.0, {"src": "04_lift", "hud": True, "tag": "ПРОБЛЕМА 1", "punch": [1.5]}),
-    ("w20",     "weight",17.0,  6.5, {"part": "a"}),
-    ("w100",    "weight",23.5,  3.0, {"part": "b"}),
-    ("drag",    "img",   26.5,  2.5, {"src": "14_drag", "big": ("100 КГ", 0.2), "punch": [0.2]}),
-    ("w500",    "weight",29.0,  2.0, {"part": "c", "flash": True}),
-    ("crushed", "img",   31.0,  2.0, {"src": "15_crushed", "big": ("500 КГ", 0.1), "shake": [0.05]}),
-    ("bills",   "bait",  33.0,  5.0, {"src": "05_bills", "hud": True, "tag": "ПРОБЛЕМА 2", "flash": True}),
-    ("lamp",    "img",   38.0,  3.5, {"src": "06_lamp", "hud": True, "punch": [1.6]}),
-    ("blinds",  "img",   41.5,  4.5, {"src": "16_paranoid", "hud": True, "punch": [2.5]}),
-    ("rule",    "rule",  46.0,  3.0, {}),
-    ("drive",   "img",   49.0,  4.0, {"src": "07_drive", "hud": True, "tag": "ДЕНЬ 2", "flash": True}),
-    ("bank",    "img",   53.0,  2.8, {"src": "08_bank", "hud": True}),
-    ("teller",  "img",   55.8,  2.7, {"src": "09_teller", "hud": True, "punch": [1.5]}),
-    ("report",  "report",58.5,  5.5, {}),
-    ("smirk",   "img",   64.0,  2.0, {"src": "17_smirk", "hud": True, "punch": [0.8]}),
-    ("plan",    "plan",  66.0,  4.0, {"fast": True}),
-    ("next",    "deps",  70.0,  1.3, {"src": "10_next", "hud": True}),
-    ("smug",    "deps2", 71.3,  1.2, {"src": "18_smug", "hud": True}),
-    ("struct",  "struct",72.5,  4.5, {"flash": True, "shake": [0.2]}),
-    ("analyst", "img",   77.0,  2.0, {"src": "11_analyst", "hud": True, "susp": (35, 50)}),
-    ("screen",  "img",   79.0,  2.0, {"src": "19_screen", "hud": True, "susp": (50, 70), "punch": [0.8], "shake": [0.8]}),
-    ("sweat",   "img",   81.0,  2.0, {"src": "20_sweat", "punch": [0.1]}),
-    ("final",   "final", 83.0,  4.0, {"src": "12_final", "flash": True}),
+SCENES = [  # timed to voice/voice.wav (see video/assets/captions.json)
+    ("room",    "img",    0.0,  4.6, {"src": "01_room", "hook": True}),
+    ("sit",     "img",    4.6,  3.1, {"src": "02_sit", "flash": True}),
+    ("shock",   "img",    7.7,  1.6, {"src": "13_shock", "punch": [0.05]}),
+    ("title",   "title",  9.3,  2.3, {"src": "03_yard", "flash": True, "shake": [0.1]}),
+    ("lift",    "img",   11.6,  2.8, {"src": "04_lift", "hud": True, "tag": "ПРОБЛЕМА 1", "punch": [1.2]}),
+    ("w20",     "weight",14.4,  6.7, {"part": "a"}),
+    ("w100",    "weight",21.1,  1.8, {"part": "b"}),
+    ("drag",    "img",   22.9,  1.1, {"src": "14_drag", "big": ("100 КГ", 0.05)}),
+    ("w500",    "weight",24.0,  1.8, {"part": "c", "flash": True}),
+    ("crushed", "img",   25.8,  1.8, {"src": "15_crushed", "big": ("500 КГ", 0.1), "shake": [0.1]}),
+    ("bills",   "bait",  27.6,  7.5, {"src": "05_bills", "hud": True, "tag": "ПРОБЛЕМА 2", "flash": True, "ring": 5.6}),
+    ("lamp",    "img",   35.1,  2.9, {"src": "06_lamp", "hud": True, "punch": [1.0]}),
+    ("blinds",  "img",   38.0,  4.1, {"src": "16_paranoid", "hud": True, "punch": [2.6]}),
+    ("rule",    "rule",  42.1,  3.95, {}),
+    ("drive",   "img",   46.05, 2.55, {"src": "07_drive", "hud": True, "tag": "ДЕНЬ 2", "flash": True}),
+    ("bank",    "img",   48.6,  2.0, {"src": "08_bank", "hud": True}),
+    ("teller",  "img",   50.6,  1.9, {"src": "09_teller", "hud": True, "punch": [0.6]}),
+    ("report",  "report",52.5,  8.6, {"at": (0.1, 2.7, 5.5, 7.3)}),
+    ("smirk",   "img",   61.1,  1.3, {"src": "17_smirk", "hud": True, "punch": [0.4]}),
+    ("plan",    "plan",  62.4,  4.4, {"u": 3.2}),
+    ("next",    "deps",  66.8,  1.1, {"src": "10_next", "hud": True}),
+    ("smug",    "deps2", 67.9,  1.0, {"src": "18_smug", "hud": True}),
+    ("struct",  "struct",68.9,  4.6, {"flash": True, "shake": [0.1]}),
+    ("analyst", "img",   73.5,  2.3, {"src": "11_analyst", "hud": True, "susp": (35, 50)}),
+    ("screen",  "img",   75.8,  1.8, {"src": "19_screen", "hud": True, "susp": (50, 70), "punch": [1.1], "shake": [1.1]}),
+    ("sweat",   "img",   77.6,  2.0, {"src": "20_sweat", "punch": [0.1]}),
+    ("final",   "final", 79.6, 11.4, {"src": "12_final", "warn": 2.95, "q": 5.4, "p": 7.0, "cta": 8.2}),
 ]
 TOTAL = SCENES[-1][2] + SCENES[-1][3]
 
 # sound effects: (file, time, volume)
-SFX = [
-    ("riser", 0.0, 0.35), ("impact-bass-1", 2.6, 0.8), ("whoosh-short", 5.0, 0.4), ("pop", 7.2, 0.5),
-    ("whoosh-cinematic", 8.8, 0.7), ("impact-bass-2", 9.1, 0.8),
-    ("pop", 13.2, 0.5), ("whoosh-short", 14.5, 0.4), ("whoosh-short", 17.0, 0.5), ("typing", 19.1, 0.35),
-    ("ping", 21.6, 0.5), ("whoosh-short", 23.5, 0.5), ("impact-bass-1", 26.7, 0.8),
-    ("whoosh-cinematic", 28.8, 0.6), ("impact-bass-2", 29.05, 0.9), ("impact-bass-1", 31.05, 0.9),
-    ("whoosh-short", 33.0, 0.5), ("ping", 36.0, 0.6), ("whoosh-short", 38.0, 0.4), ("pop", 39.6, 0.4),
-    ("whoosh-short", 41.5, 0.4), ("glitch-1", 46.0, 0.6), ("whoosh", 49.0, 0.5), ("chime", 53.0, 0.4),
-    ("pop", 57.3, 0.4), ("whoosh-short", 58.5, 0.5), ("impact-bass-1", 61.6, 0.8),
-    ("sparkle", 64.0, 0.5), ("whoosh-short", 66.0, 0.4),
-    ("click", 66.9, 0.5), ("click", 67.25, 0.5), ("click", 67.6, 0.5), ("click", 67.95, 0.5),
-    ("pop", 70.2, 0.5), ("pop", 70.7, 0.5), ("pop", 71.45, 0.5), ("pop", 71.9, 0.5),
-    ("glitch-2", 72.5, 0.7), ("error", 74.0, 0.5), ("notification", 77.2, 0.6),
-    ("glitch-3", 79.0, 0.6), ("impact-bass-1", 79.8, 0.7), ("riser", 81.0, 0.45), ("impact-bass-2", 83.0, 0.8),
+SFX = [  # (file, time, volume) — kept under the voice
+    ("riser", 0.0, 0.25), ("whoosh-short", 4.6, 0.35), ("impact-bass-1", 7.7, 0.6),
+    ("whoosh-cinematic", 9.1, 0.5), ("impact-bass-2", 9.35, 0.6), ("pop", 11.8, 0.35),
+    ("whoosh-short", 14.4, 0.35), ("pop", 14.55, 0.35), ("typing", 16.7, 0.2), ("ping", 19.8, 0.35),
+    ("whoosh-short", 21.1, 0.35), ("impact-bass-1", 22.95, 0.6), ("whoosh-cinematic", 23.8, 0.45),
+    ("impact-bass-2", 24.05, 0.6), ("impact-bass-1", 25.9, 0.7), ("whoosh-short", 27.6, 0.35),
+    ("ping", 33.2, 0.4), ("whoosh-short", 35.1, 0.3), ("whoosh-short", 38.0, 0.3), ("glitch-1", 42.1, 0.4),
+    ("whoosh", 46.05, 0.35), ("chime", 48.6, 0.3), ("pop", 51.2, 0.3), ("whoosh-short", 52.5, 0.35),
+    ("impact-bass-1", 59.8, 0.6), ("sparkle", 61.1, 0.35), ("whoosh-short", 62.4, 0.3),
+    ("click", 63.2, 0.35), ("click", 63.55, 0.35), ("click", 63.9, 0.35), ("click", 64.25, 0.35),
+    ("pop", 67.0, 0.35), ("pop", 67.5, 0.35), ("pop", 68.05, 0.35), ("pop", 68.5, 0.35),
+    ("glitch-2", 68.9, 0.5), ("error", 70.5, 0.35), ("notification", 75.9, 0.45), ("glitch-3", 76.9, 0.45),
+    ("impact-bass-1", 76.95, 0.55), ("riser", 79.6, 0.3), ("impact-bass-2", 82.55, 0.65), ("impact-bass-1", 85.0, 0.55),
 ]
 
 css = []
@@ -163,8 +162,8 @@ for sid, kind, start, dur, d in SCENES:
     if kind == "bait":
         html.append(f'''<div id="{sid}-ring" class="ring"></div>
         <div id="{sid}-bait" class="bait-label">МЕЧЕНАЯ<small>НОМЕР В БАЗЕ</small></div>''')
-        js.append(f'tl.fromTo("#{sid}-ring", {{opacity: 0, scale: 1.6}}, {{opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)"}}, {start + 3});')
-        js.append(f'tl.fromTo("#{sid}-bait", {{opacity: 0, y: 20}}, {{opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}}, {start + 3.2});')
+        js.append(f'tl.fromTo("#{sid}-ring", {{opacity: 0, scale: 1.6}}, {{opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)"}}, {start + d.get("ring", 3)});')
+        js.append(f'tl.fromTo("#{sid}-bait", {{opacity: 0, y: 20}}, {{opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}}, {start + d.get("ring", 3) + 0.2});')
 
     if kind == "weight":
         part = d["part"]
@@ -175,11 +174,11 @@ for sid, kind, start, dur, d in SCENES:
             <div id="{sid}-grid" class="grid">{cells}</div>
             <div id="{sid}-l1" class="wline"><span>100 млн пятитысячными</span><strong>= 20 000 купюр</strong><em>20 кг</em></div>''')
             js += [
-                f'tl.fromTo("#{sid}-one", {{opacity: 0, scale: 0.6}}, {{opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)"}}, {start + 0.15});',
-                f'tl.to("#{sid}-one", {{opacity: 0, duration: 0.2}}, {start + 2.0});',
-                f'tl.fromTo("#{sid}-grid i", {{opacity: 0, scale: 0.3}}, {{opacity: 1, scale: 1, duration: 0.15, stagger: 0.008, ease: "power2.out"}}, {start + 2.1});',
-                f'tl.fromTo("#{sid}-l1", {{opacity: 0, y: 30}}, {{opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}}, {start + 2.6});',
-                f'tl.fromTo("#{sid}-l1 em", {{scale: 1}}, {{scale: 1.15, duration: 0.12, yoyo: true, repeat: 1}}, {start + 4.6});',
+                f'tl.fromTo("#{sid}-one", {{opacity: 0, scale: 0.6}}, {{opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)"}}, {start + 0.1});',
+                f'tl.to("#{sid}-one", {{opacity: 0, duration: 0.2}}, {start + 2.1});',
+                f'tl.fromTo("#{sid}-grid i", {{opacity: 0, scale: 0.3}}, {{opacity: 1, scale: 1, duration: 0.15, stagger: 0.008, ease: "power2.out"}}, {start + 2.2});',
+                f'tl.fromTo("#{sid}-l1", {{opacity: 0, y: 30}}, {{opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}}, {start + 2.3});',
+                f'tl.fromTo("#{sid}-l1 em", {{opacity: 0, scale: 1.4}}, {{opacity: 1, scale: 1, duration: 0.2, ease: "power4.out"}}, {start + 5.3});',
             ]
         elif part == "b":
             html.append(f'''<div id="{sid}-grid" class="grid tan">{cells}</div>
@@ -206,22 +205,23 @@ for sid, kind, start, dur, d in SCENES:
           <div id="{sid}-b" class="flow-b">↓<br>Проверка:<br>откуда деньги, кто ты, зачем</div>
           <div id="{sid}-c" class="flow-b">↓<br><b>Сообщение в финразведку</b></div>
           <div id="{sid}-s" class="stamp">АВТОМАТИЧЕСКИ</div></div>''')
-        for i, (k, t) in enumerate([("a", 0.2), ("b", 1.5), ("c", 3.0)]):
+        at = d.get("at", (0.2, 1.5, 3.0, 3.1))
+        for i, (k, t) in enumerate([("a", at[0]), ("b", at[1]), ("c", at[2])]):
             js.append(f'tl.fromTo("#{sid}-{k}", {{opacity: 0, y: 20}}, {{opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}}, {start + t});')
-        js.append(f'tl.fromTo("#{sid}-s", {{opacity: 0, scale: 2.2, rotation: -14}}, {{opacity: 1, scale: 1, rotation: -6, duration: 0.25, ease: "power4.in"}}, {start + 3.1});')
+        js.append(f'tl.fromTo("#{sid}-s", {{opacity: 0, scale: 2.2, rotation: -14}}, {{opacity: 1, scale: 1, rotation: -6, duration: 0.25, ease: "power4.in"}}, {start + at[3]});')
 
     if kind == "plan":
         bars = "".join(f'<div class="bar" id="{sid}-b{i}"><span>500 тыс</span><small>банк {i+1}</small></div>' for i in range(4))
         html.append(f'''<div class="paper"></div><div class="center-block dark-text">
           <div class="kicker dark">ПЛАН</div>
-          <div id="{sid}-t" class="plan-t">Понемногу каждый день.<br><span>Каждый раз — другой банк.</span></div>
+          <div id="{sid}-t" class="plan-t">500 тысяч за раз.<br><span>Каждый раз — новый банк.</span></div>
           <div class="chart"><div id="{sid}-line" class="limit"><span>ПОРОГ ПРОВЕРКИ</span></div><div class="bars">{bars}</div></div>
           <div id="{sid}-u" class="plan-u"><em>Чуть</em> ниже черты.</div></div>''')
         js.append(f'tl.fromTo("#{sid}-t", {{opacity: 0, y: 20}}, {{opacity: 1, y: 0, duration: 0.3}}, {start + 0.1});')
         js.append(f'tl.fromTo("#{sid}-line", {{scaleX: 0}}, {{scaleX: 1, duration: 0.5, ease: "power2.out"}}, {start + 0.6});')
         for i in range(4):
             js.append(f'tl.fromTo("#{sid}-b{i}", {{scaleY: 0}}, {{scaleY: 1, duration: 0.3, ease: "back.out(1.6)"}}, {start + 0.9 + 0.35 * i});')
-        js.append(f'tl.fromTo("#{sid}-u", {{opacity: 0}}, {{opacity: 1, duration: 0.3}}, {start + 2.6});')
+        js.append(f'tl.fromTo("#{sid}-u", {{opacity: 0}}, {{opacity: 1, duration: 0.3}}, {start + d.get("u", 2.6)});')
 
     if kind == "deps":
         html.append(f'<div id="{sid}-chip" class="chip">ВКЛАД 2 · БАНК 2<b>500 000</b></div>')
@@ -248,9 +248,13 @@ for sid, kind, start, dur, d in SCENES:
           <h1 id="{sid}-h" class="big q">СПРЯТАТЬ<br><span>или</span><br><em>ПОТРАТИТЬ?</em></h1>
           <p id="{sid}-p" class="sub">Пиши в комментах 👇</p>
           <div id="{sid}-cta" class="cta">{HANDLE}<small>Подпишись — часть 2 скоро</small></div></div>''')
-        js.append(f'tl.fromTo("#{sid}-h", {{opacity: 0, scale: 1.3}}, {{opacity: 1, scale: 1, duration: 0.35, ease: "power4.out"}}, {start + 0.3});')
-        js.append(f'tl.fromTo("#{sid}-p", {{opacity: 0}}, {{opacity: 1, duration: 0.3}}, {start + 1.0});')
-        js.append(f'tl.fromTo("#{sid}-cta", {{opacity: 0, y: 30}}, {{opacity: 1, y: 0, duration: 0.35, ease: "back.out(1.6)"}}, {start + 1.6});')
+        js.append(f'tl.fromTo("#{sid}-h", {{opacity: 0, scale: 1.3}}, {{opacity: 1, scale: 1, duration: 0.35, ease: "power4.out"}}, {start + d.get("q", 0.3)});')
+        js.append(f'tl.fromTo("#{sid}-p", {{opacity: 0}}, {{opacity: 1, duration: 0.3}}, {start + d.get("p", 1.0)});')
+        js.append(f'tl.fromTo("#{sid}-cta", {{opacity: 0, y: 30}}, {{opacity: 1, y: 0, duration: 0.35, ease: "back.out(1.6)"}}, {start + d.get("cta", 1.6)});')
+        if "warn" in d:
+            html.append(f'<div id="{sid}-warn" class="warn">НО СЕСТЬ ЗА НИХ<br><em>— МОЖНО</em></div>')
+            js.append(f'tl.fromTo("#{sid}-warn", {{opacity: 0, scale: 1.6}}, {{opacity: 1, scale: 1, duration: 0.25, ease: "power4.out"}}, {start + d["warn"]});')
+            js.append(f'tl.to("#{sid}-warn", {{opacity: 0, duration: 0.2}}, {start + d["q"] - 0.25});')
     if d.get("hook"):
         html.append(f'''<div class="shade"></div><div id="{sid}-hook" class="hook"><span>ТЫ ТОЛЬКО ЧТО УКРАЛ</span><b>100 000 000</b><em>СОМОВ</em></div>''')
         js.append(f'tl.fromTo("#{sid}-hook", {{opacity: 1, scale: 1}}, {{scale: 1.04, duration: {dur}, ease: "none"}}, {start});')
@@ -265,6 +269,38 @@ for sid, kind, start, dur, d in SCENES:
     if d.get("flash"):
         js.append(f'tl.fromTo("#flash", {{opacity: 0.85}}, {{opacity: 0, duration: 0.25, ease: "power2.out"}}, {start});')
     html.append("</div></div>")
+
+
+# ---- voice + captions ----
+CAPS = ROOT / "video/assets/captions.json"
+HOT = {"сомов", "след", "унести", "полтонны", "ловушка", "меченые", "автоматически", "дробление", "имя", "сесть", "можно", "спрятать", "потратить", "20", "100", "килограммов"}
+NOCAP = [(st, st + du) for sid, k, st, du, d in SCENES if k in ("weight", "rule", "report", "plan", "struct", "title")] + [(0, 2.45), (82.5, 84.0), (85.0, 999)]
+if CAPS.exists():
+    import json as _j
+    words = _j.loads(CAPS.read_text())
+    groups, cur = [], []
+    for i, wd in enumerate(words):
+        cur.append(wd)
+        nxt = words[i + 1] if i + 1 < len(words) else None
+        brk = wd["text"].rstrip()[-1:] in ".,?!—" or len(cur) >= 3 or (nxt and nxt["start"] - wd["end"] > 0.3) or not nxt
+        if brk:
+            groups.append(cur); cur = []
+    html.append('<div id="caps" class="caps">')
+    for gi, g in enumerate(groups):
+        a = max(0.1, g[0]["start"] - 0.05)
+        nxt = groups[gi + 1][0]["start"] - 0.05 if gi + 1 < len(groups) else g[-1]["end"] + 0.4
+        b = min(max(g[-1]["end"] + 0.15, a + 0.6), nxt)
+        if any(x0 <= a < x1 for x0, x1 in NOCAP):
+            continue
+        spans = " ".join(f'<span class="{"hot" if x["text"].strip(".,?!—– ").lower() in HOT else ""}">{x["text"].strip(" —")}</span>' for x in g)
+        html.append(f'<div id="cap{gi}" class="cap">{spans}</div>')
+        js.append(f'tl.fromTo("#cap{gi}", {{opacity: 0, scale: 0.85, visibility: "visible"}}, {{opacity: 1, scale: 1, duration: 0.1, ease: "back.out(2)"}}, {a:.2f});')
+        js.append(f'tl.set("#cap{gi}", {{opacity: 0, visibility: "hidden"}}, {b:.2f});')
+    html.append("</div>")
+    html.append('<audio id="vo" class="clip" src="assets/voice.wav" data-start="0" data-duration="90.4" data-track-index="1" data-volume="1"></audio>')
+MUSIC = ROOT / "video/assets/music.wav"
+if MUSIC.exists():
+    html.append(f'<audio id="bgm" class="clip" src="assets/music.wav" data-start="0" data-duration="{TOTAL}" data-track-index="4" data-volume="0.16" data-fade-in="0.5" data-fade-out="1.5"></audio>')
 
 import subprocess as _sp
 def _dur(f):
@@ -300,6 +336,13 @@ page = f'''<!doctype html>
       .final .center-block {{ justify-content: flex-end; top: 700px; bottom: 680px; gap: 14px; }}
       .final .shade {{ background: linear-gradient(180deg, rgba(10,8,12,.2), rgba(10,8,12,.2) 35%, rgba(10,8,12,.85) 62%, rgba(10,8,12,.85)); }}
       .shk {{ position: absolute; inset: 0; }}
+      .caps {{ position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 40; pointer-events: none; }}
+      .cap {{ position: absolute; left: 120px; right: 200px; top: 1050px; height: 170px; display: flex; flex-wrap: wrap; align-content: flex-end; justify-content: center; gap: 0 16px; opacity: 0; visibility: hidden;
+              font-weight: 900; font-size: 62px; line-height: 1.05; letter-spacing: -.01em; color: #fff; text-align: center;
+              -webkit-text-stroke: 10px rgba(0,0,0,.85); paint-order: stroke fill; text-shadow: 0 6px 24px rgba(0,0,0,.6); }}
+      .cap .hot {{ color: var(--hot); }}
+      .warn {{ position: absolute; left: 110px; right: 190px; top: 760px; text-align: center; font-weight: 900; font-size: 74px; line-height: 1.05; color: #fff; text-shadow: 0 6px 30px rgba(0,0,0,.7); }}
+      .warn em {{ font-style: normal; color: var(--hot); }}
       .cutwrap {{ position: absolute; inset: 0; }}
       .cut {{ width: 100%; height: 100%; object-fit: cover; }}
       .neon {{ position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 25%, rgba(255,45,170,.28), rgba(255,45,170,0) 60%); mix-blend-mode: screen; pointer-events: none; }}
