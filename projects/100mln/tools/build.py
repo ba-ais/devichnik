@@ -300,7 +300,7 @@ if CAPS.exists():
     html.append('<audio id="vo" class="clip" src="assets/voice.wav" data-start="0" data-duration="90.4" data-track-index="1" data-volume="1"></audio>')
 MUSIC = ROOT / "video/assets/music.wav"
 if MUSIC.exists():
-    html.append(f'<audio id="bgm" class="clip" src="assets/music.wav" data-start="0" data-duration="{TOTAL}" data-track-index="4" data-volume="0.16" data-fade-in="0.5" data-fade-out="1.5"></audio>')
+    html.append(f'<audio id="bgm" class="clip" src="assets/music.wav" data-start="0" data-duration="{TOTAL}" data-track-index="4" data-volume="1.2" data-fade-in="0.5" data-fade-out="1.5"></audio>')
 
 import subprocess as _sp
 def _dur(f):
