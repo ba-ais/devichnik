@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --ink: #141111; --paper: #efe9df; --hot: #ff2d8a; --cream: #f6f1e8; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+      #root { position: relative; width: 100%; height: 100%; font-family: "Inter", sans-serif; color: var(--cream); }
+      .scene { position: absolute; inset: 0; overflow: hidden; }
+      .bg { position: absolute; inset: 0; }
+      .bg img { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 45%; }
+      .paper { position: absolute; inset: 0; background: var(--paper); }
+      .ink { position: absolute; inset: 0; background: var(--ink); }
+      .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,8,12,.55), rgba(10,8,12,.35) 45%, rgba(10,8,12,.7)); }
+      .hud { position: absolute; top: 300px; left: 120px; right: 192px; display: flex; gap: 10px; }
+      .hud .cell { flex: 1; background: rgba(18,14,16,.82); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 10px 14px; }
+      .lab { display: block; font-family: "JetBrains Mono", monospace; font-size: 20px; letter-spacing: .08em; opacity: .7; }
+      .val { display: block; font-weight: 900; font-size: 30px; white-space: nowrap; }
+      .val.hot, .hot { color: var(--hot); }
+      .tag { position: absolute; top: 400px; left: 120px; background: var(--hot); color: #fff; font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 20px; padding: 6px 12px; border-radius: 6px; letter-spacing: .06em; }
+      .center-block { position: absolute; left: 150px; right: 300px; top: 330px; bottom: 690px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 22px; }
+      .title .center-block { justify-content: flex-start; top: 340px; }
+      .final .center-block { justify-content: flex-end; top: 700px; bottom: 680px; gap: 14px; }
+      .final .shade { background: linear-gradient(180deg, rgba(10,8,12,.2), rgba(10,8,12,.2) 35%, rgba(10,8,12,.85) 62%, rgba(10,8,12,.85)); }
+      .kicker { font-family: "JetBrains Mono", monospace; font-size: 22px; letter-spacing: .14em; color: var(--hot); }
+      .kicker.dark { color: #6f675d; }
+      .scene > .kicker.dark { position: absolute; top: 320px; left: 0; right: 0; text-align: center; }
+      .big { font-weight: 900; font-size: 92px; line-height: .95; letter-spacing: -.03em; text-transform: uppercase; }
+      .big em, .big.q em { font-style: normal; color: var(--hot); }
+      .big.q { font-size: 84px; } .big.q span { font-size: 48px; font-weight: 700; opacity: .85; text-transform: none; }
+      .sub { font-size: 36px; font-weight: 700; line-height: 1.25; }
+      .rule-h { font-size: 62px; font-weight: 900; line-height: 1.1; }
+      .ring { position: absolute; left: 560px; top: 830px; width: 260px; height: 260px; border: 8px solid var(--hot); border-radius: 50%; box-shadow: 0 0 30px rgba(255,45,138,.6); }
+      .bait-label { position: absolute; left: 140px; top: 700px; background: var(--hot); color: #fff; font-weight: 900; font-size: 46px; padding: 10px 18px; border-radius: 8px; }
+      .bait-label small { display: block; font-family: "JetBrains Mono", monospace; font-size: 18px; font-weight: 700; letter-spacing: .1em; }
+      .onebill { position: absolute; left: 0; right: 0; top: 620px; display: flex; flex-direction: column; align-items: center; gap: 28px; color: var(--ink); font-size: 40px; font-weight: 700; }
+      .onebill b { width: 300px; height: 140px; background: #9cc48a; border: 5px solid #1d1d1d; border-radius: 12px; position: relative; }
+      .onebill b::after { content: ""; position: absolute; left: 115px; top: 35px; width: 60px; height: 60px; border: 5px solid #1d1d1d; border-radius: 50%; }
+      .grid { position: absolute; left: 160px; right: 160px; top: 420px; display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; transform-origin: 50% 0; }
+      .grid i { height: 34px; background: #9cc48a; border: 3px solid #1d1d1d; border-radius: 5px; }
+      .wline { position: absolute; left: 150px; right: 300px; top: 900px; text-align: center; color: var(--ink); display: flex; flex-direction: column; gap: 6px; }
+      .wline span { font-size: 40px; font-weight: 700; } .wline strong { font-size: 52px; font-weight: 900; }
+      .wline em { font-style: normal; font-size: 150px; font-weight: 900; letter-spacing: -.04em; }
+      .final-w { top: 560px; } .final-w b { font-size: 170px; font-weight: 900; line-height: .95; letter-spacing: -.04em; }
+      .final-w b em { font-size: 170px; color: var(--hot); display: block; } .final-w small { font-size: 32px; font-weight: 700; color: #6f675d; }
+      .dark-text { color: var(--ink); }
+      .flow-a { font-size: 64px; font-weight: 700; line-height: 1.05; } .flow-a b { font-size: 84px; font-weight: 900; }
+      .flow-b { font-size: 44px; font-weight: 700; line-height: 1.2; }
+      .stamp { border: 6px solid var(--hot); color: var(--hot); font-weight: 900; font-size: 46px; padding: 6px 20px; border-radius: 10px; }
+      .plan-t { font-size: 56px; font-weight: 900; line-height: 1.1; } .plan-t span { color: #7a7268; }
+      .chart { position: relative; width: 600px; height: 340px; }
+      .limit { position: absolute; left: 0; right: 0; top: 20px; border-top: 4px dashed var(--hot); transform-origin: 0 50%; }
+      .limit span { position: absolute; right: 0; top: -34px; font-family: "JetBrains Mono", monospace; font-size: 18px; color: var(--hot); letter-spacing: .1em; }
+      .bars { position: absolute; left: 0; right: 0; bottom: 0; top: 50px; display: flex; gap: 18px; align-items: flex-end; }
+      .bar { flex: 1; height: 100%; background: var(--ink); color: #fff; border-radius: 6px; transform-origin: 50% 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 14px 0; }
+      .bar span { font-weight: 900; font-size: 28px; } .bar small { font-size: 24px; opacity: .7; }
+      .plan-u { font-size: 54px; font-weight: 900; } .plan-u em { font-style: normal; color: var(--hot); }
+      .chip { position: absolute; left: 0; right: 0; margin: 0 auto; width: 460px; top: 820px; background: var(--cream); color: var(--ink); text-align: center; border-radius: 14px; padding: 12px; font-family: "JetBrains Mono", monospace; font-size: 20px; letter-spacing: .08em; }
+      .chip b { display: block; font-family: "Inter", sans-serif; font-size: 72px; font-weight: 900; letter-spacing: -.02em; }
+      .meter { width: 600px; text-align: left; } .meter b { display: block; font-size: 64px; font-weight: 900; color: var(--hot); }
+      .track { height: 12px; background: rgba(255,255,255,.15); border-radius: 6px; overflow: hidden; }
+      .fill { height: 100%; background: var(--hot); transform-origin: 0 50%; }
+      .cta { background: var(--hot); color: #fff; font-weight: 900; font-size: 54px; padding: 14px 30px; border-radius: 16px; }
+      .cta small { display: block; font-size: 26px; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="87.0" data-width="1080" data-height="1920">
+      <div id="room" class="clip scene img" data-start="0.0" data-duration="5.0" data-track-index="0" data-layout-allow-overflow>
+      <div id="room-bg" class="bg"><img id="room-img" src="assets/scenes/01_room.png" alt="" /></div></div><div id="sit" class="clip scene img" data-start="5.0" data-duration="4.0" data-track-index="0" data-layout-allow-overflow>
+      <div id="sit-bg" class="bg"><img id="sit-img" src="assets/scenes/02_sit.png" alt="" /></div></div><div id="title" class="clip scene title" data-start="9.0" data-duration="4.0" data-track-index="0" data-layout-allow-overflow>
+      <div id="title-bg" class="bg"><img id="title-img" src="assets/scenes/03_yard.png" alt="" /></div><div class="shade"></div>
+        <div class="center-block">
+          <div id="title-kick" class="kicker">ЧАСТЬ 1 · ПОЛТОННЫ</div>
+          <h1 id="title-h" class="big">КАЖДЫЙ<br>СОМ<br>ОСТАВЛЯЕТ<br><em>СЛЕД</em></h1>
+        </div></div><div id="lift" class="clip scene img" data-start="13.0" data-duration="4.0" data-track-index="0" data-layout-allow-overflow>
+      <div id="lift-bg" class="bg"><img id="lift-img" src="assets/scenes/04_lift.png" alt="" /></div>
+      <div id="lift-hud" class="hud">
+        <div class="cell"><span class="lab">НАЛИЧНЫЕ</span><span id="lift-cash" class="val">100 000 000</span></div>
+        <div class="cell"><span class="lab">В БАНКЕ</span><span id="lift-bank" class="val">0</span></div>
+        <div class="cell"><span class="lab">ПОДОЗРЕНИЕ</span><span id="lift-susp" class="val">0%</span></div>
+      </div><div id="lift-tag" class="tag">ПРОБЛЕМА 1</div></div><div id="weight" class="clip scene weight" data-start="17.0" data-duration="16.0" data-track-index="0" data-layout-allow-overflow><div class="paper"></div>
+        <div class="kicker dark" id="weight-k">ПРОБЛЕМА 1 · ВЕС</div>
+        <div id="weight-one" class="onebill"><b></b><span>1 купюра ≈ 1 грамм</span></div>
+        <div id="weight-grid" class="grid"><i id="weight-c0"></i><i id="weight-c1"></i><i id="weight-c2"></i><i id="weight-c3"></i><i id="weight-c4"></i><i id="weight-c5"></i><i id="weight-c6"></i><i id="weight-c7"></i><i id="weight-c8"></i><i id="weight-c9"></i><i id="weight-c10"></i><i id="weight-c11"></i><i id="weight-c12"></i><i id="weight-c13"></i><i id="weight-c14"></i><i id="weight-c15"></i><i id="weight-c16"></i><i id="weight-c17"></i><i id="weight-c18"></i><i id="weight-c19"></i><i id="weight-c20"></i><i id="weight-c21"></i><i id="weight-c22"></i><i id="weight-c23"></i><i id="weight-c24"></i><i id="weight-c25"></i><i id="weight-c26"></i><i id="weight-c27"></i><i id="weight-c28"></i><i id="weight-c29"></i><i id="weight-c30"></i><i id="weight-c31"></i><i id="weight-c32"></i><i id="weight-c33"></i><i id="weight-c34"></i><i id="weight-c35"></i><i id="weight-c36"></i><i id="weight-c37"></i><i id="weight-c38"></i><i id="weight-c39"></i><i id="weight-c40"></i><i id="weight-c41"></i><i id="weight-c42"></i><i id="weight-c43"></i><i id="weight-c44"></i><i id="weight-c45"></i><i id="weight-c46"></i><i id="weight-c47"></i><i id="weight-c48"></i><i id="weight-c49"></i><i id="weight-c50"></i><i id="weight-c51"></i><i id="weight-c52"></i><i id="weight-c53"></i><i id="weight-c54"></i><i id="weight-c55"></i><i id="weight-c56"></i><i id="weight-c57"></i><i id="weight-c58"></i><i id="weight-c59"></i><i id="weight-c60"></i><i id="weight-c61"></i><i id="weight-c62"></i><i id="weight-c63"></i><i id="weight-c64"></i><i id="weight-c65"></i><i id="weight-c66"></i><i id="weight-c67"></i><i id="weight-c68"></i><i id="weight-c69"></i><i id="weight-c70"></i><i id="weight-c71"></i><i id="weight-c72"></i><i id="weight-c73"></i><i id="weight-c74"></i><i id="weight-c75"></i><i id="weight-c76"></i><i id="weight-c77"></i><i id="weight-c78"></i><i id="weight-c79"></i><i id="weight-c80"></i><i id="weight-c81"></i><i id="weight-c82"></i><i id="weight-c83"></i><i id="weight-c84"></i><i id="weight-c85"></i><i id="weight-c86"></i><i id="weight-c87"></i><i id="weight-c88"></i><i id="weight-c89"></i><i id="weight-c90"></i><i id="weight-c91"></i><i id="weight-c92"></i><i id="weight-c93"></i><i id="weight-c94"></i><i id="weight-c95"></i><i id="weight-c96"></i><i id="weight-c97"></i><i id="weight-c98"></i><i id="weight-c99"></i></div>
+        <div id="weight-l1" class="wline"><span>100 млн пятитысячными</span><strong>= 20 000 купюр</strong><em>20 кг</em></div>
+        <div id="weight-l2" class="wline"><span>а тысячными</span><strong>= 100 000 купюр</strong><em>100 кг</em></div>
+        <div id="weight-l3" class="wline final-w"><span class="kicker dark">А ДВУХСОТКАМИ?</span><b>ПОЛ<em>ТОННЫ</em></b><small>500 000 купюр ≈ 500 кг</small></div></div><div id="bills" class="clip scene bait" data-start="33.0" data-duration="8.0" data-track-index="0" data-layout-allow-overflow>
+      <div id="bills-bg" class="bg"><img id="bills-img" src="assets/scenes/05_bills.png" alt="" /></div>
+      <div id="bills-hud" class="hud">
+        <div class="cell"><span class="lab">НАЛИЧНЫЕ</span><span id="bills-cash" class="val">100 000 000</span></div>
+        <div class="cell"><span class="lab">В БАНКЕ</span><span id="bills-bank" class="val">0</span></div>
+        <div class="cell"><span class="lab">ПОДОЗРЕНИЕ</span><span id="bills-susp" class="val">0%</span></div>
+      </div><div id="bills-tag" class="tag">ПРОБЛЕМА 2</div><div id="bills-ring" class="ring"></div>
+        <div id="bills-bait" class="bait-label">МЕЧЕНАЯ<small>НОМЕР В БАЗЕ</small></div></div><div id="lamp" class="clip scene img" data-start="41.0" data-duration="5.0" data-track-index="0" data-layout-allow-overflow>
+      <div id="lamp-bg" class="bg"><img id="lamp-img" src="assets/scenes/06_lamp.png" alt="" /></div>
+      <div id="lamp-hud" class="hud">
+        <div class="cell"><span class="lab">НАЛИЧНЫЕ</span><span id="lamp-cash" class="val">100 000 000</span></div>
+        <div class="cell"><span class="lab">В БАНКЕ</span><span id="lamp-bank" class="val">0</span></div>
+        <div class="cell"><span class="lab">ПОДОЗРЕНИЕ</span><span id="lamp-susp" class="val">0%</span></div>
+      </div></div><div id="rule" class="clip scene rule" data-start="46.0" data-duration="3.0" data-track-index="0" data-layout-allow-overflow><div class="ink"></div><div class="center-block">
+          <div id="rule-k" class="kicker">ПРАВИЛО 1</div>
+          <h2 id="rule-h" class="rule-h">Никогда не трать рядом с местом, где взял.</h2></div></div><div id="drive" class="clip scene img" data-start="49.0" data-duration="4.0" data-track-index="0" data-layout-allow-overflow>
+      <div id="drive-bg" class="bg"><img id="drive-img" src="assets/scenes/07_drive.png" alt="" /></div>
+      <div id="drive-hud" class="hud">
+        <div class="cell"><span class="lab">НАЛИЧНЫЕ</span><span id="drive-cash" class="val">100 000 000</span></div>
+        <div class="cell"><span class="lab">В БАНКЕ</span><span id="drive-bank" class="val">0</span></div>
+        <div class="cell"><span class="lab">ПОДОЗРЕНИЕ</span><span id="drive-susp" class="val">0%</span></div>
+      </div><div id="drive-tag" class="tag">ДЕНЬ 2</div></div><div id="bank" class="clip scene img" data-start="53.0" data-duration="2.8" data-track-index="0" data-layout-allow-overflow>
+      <div id="bank-bg" class="bg"><img id="bank-img" src="assets/scenes/08_bank.png" alt="" /></div>
+      <div id="bank-hud" class="hud">
+        <div class="cell"><span class="lab">НАЛИЧНЫЕ</span><span id="bank-cash" class="val">100 000 000</span></div>
+        <div class="cell"><span class="lab">В БАНКЕ</span><span id="bank-bank" class="val">0</span></div>
+        <div class="cell"><span class="lab">ПОДОЗРЕНИЕ</span><span id="bank-susp" class="val">0%</span></div>
+      </div></div><div id="teller" class="clip scene img" data-start="55.8" data-duration="2.7" data-track-index="0" data-layout-allow-overflow>
+      <div id="teller-bg" class="bg"><img id="teller-img" src="assets/scenes/09_teller.png" alt="" /></div>
+      <div id="teller-hud" class="hud">
+        <div class="cell"><span class="lab">НАЛИЧНЫЕ</span><span id="teller-cash" class="val">100 000 000</span></div>
+        <div class="cell"><span class="lab">В БАНКЕ</span><span id="teller-bank" class="val">0</span></div>
+        <div class="cell"><span class="lab">ПОДОЗРЕНИЕ</span><span id="teller-susp" class="val">0%</span></div>
+      </div></div><div id="report" class="clip scene report" data-start="58.5" data-duration="5.5" data-track-index="0" data-layout-allow-overflow><div class="paper"></div><div class="center-block dark-text">
+          <div class="kicker dark">ЧЕГО ТЫ НЕ ЗНАЕШЬ</div>
+          <div id="report-a" class="flow-a">Крупный вклад<br><b>наличными</b></div>
+          <div id="report-b" class="flow-b">↓<br>Проверка:<br>откуда деньги, кто ты, зачем</div>
+          <div id="report-c" class="flow-b">↓<br><b>Сообщение в финразведку</b></div>
+          <div id="report-s" class="stamp">АВТОМАТИЧЕСКИ</div></div></div><div id="plan" class="clip scene plan" data-start="64.0" data-duration="6.0" data-track-index="0" data-layout-allow-overflow><div class="paper"></div><div class="center-block dark-text">
+          <div class="kicker dark">ПЛАН</div>
+          <div id="plan-t" class="plan-t">Понемногу каждый день.<br><span>Каждый раз — другой банк.</span></div>
+          <div class="chart"><div id="plan-line" class="limit"><span>ПОРОГ ПРОВЕРКИ</span></div><div class="bars"><div class="bar" id="plan-b0"><span>500 тыс</span><small>банк 1</small></div><div class="bar" id="plan-b1"><span>500 тыс</span><small>банк 2</small></div><div class="bar" id="plan-b2"><span>500 тыс</span><small>банк 3</small></div><div class="bar" id="plan-b3"><span>500 тыс</span><small>банк 4</small></div></div></div>
+          <div id="plan-u" class="plan-u"><em>Чуть</em> ниже черты.</div></div></div><div id="next" class="clip scene deps" data-start="70.0" data-duration="2.5" data-track-index="0" data-layout-allow-overflow>
+      <div id="next-bg" class="bg"><img id="next-img" src="assets/scenes/10_next.png" alt="" /></div>
+      <div id="next-hud" class="hud">
+        <div class="cell"><span class="lab">НАЛИЧНЫЕ</span><span id="next-cash" class="val">100 000 000</span></div>
+        <div class="cell"><span class="lab">В БАНКЕ</span><span id="next-bank" class="val">0</span></div>
+        <div class="cell"><span class="lab">ПОДОЗРЕНИЕ</span><span id="next-susp" class="val">0%</span></div>
+      </div><div id="next-chip" class="chip">ВКЛАД 4 · БАНК 4<b>500 000</b></div></div><div id="struct" class="clip scene struct" data-start="72.5" data-duration="4.5" data-track-index="0" data-layout-allow-overflow><div class="ink"></div><div class="center-block">
+          <div class="kicker">У ЭТОЙ СХЕМЫ ЕСТЬ НАЗВАНИЕ</div>
+          <h1 id="struct-h" class="big hot">ДРОБЛЕНИЕ</h1>
+          <p id="struct-p" class="sub">Делить наличные на части,<br>чтобы обойти проверку</p>
+          <div id="struct-st" class="stamp">БАНКИ ЭТО ЛОВЯТ</div>
+          <div class="meter"><span class="lab">ПОДОЗРЕНИЕ</span><b id="struct-pct">0%</b><div class="track"><div id="struct-fill" class="fill"></div></div></div></div></div><div id="analyst" class="clip scene img" data-start="77.0" data-duration="4.0" data-track-index="0" data-layout-allow-overflow>
+      <div id="analyst-bg" class="bg"><img id="analyst-img" src="assets/scenes/11_analyst.png" alt="" /></div>
+      <div id="analyst-hud" class="hud">
+        <div class="cell"><span class="lab">НАЛИЧНЫЕ</span><span id="analyst-cash" class="val">98 000 000</span></div>
+        <div class="cell"><span class="lab">В БАНКЕ</span><span id="analyst-bank" class="val">2 000 000</span></div>
+        <div class="cell"><span class="lab">ПОДОЗРЕНИЕ</span><span id="analyst-susp" class="val hot">35%</span></div>
+      </div></div><div id="final" class="clip scene final" data-start="81.0" data-duration="6.0" data-track-index="0" data-layout-allow-overflow>
+      <div id="final-bg" class="bg"><img id="final-img" src="assets/scenes/12_final.png" alt="" /></div><div class="shade"></div><div class="center-block">
+          <h1 id="final-h" class="big q">СПРЯТАТЬ<br><span>или</span><br><em>ПОТРАТИТЬ?</em></h1>
+          <p id="final-p" class="sub">Пиши в комментах 👇</p>
+          <div id="final-cta" class="cta">@itaalaybekov<small>Подпишись — часть 2 скоро</small></div></div></div><audio id="sfx0" class="clip" src="assets/sfx/whoosh-cinematic.mp3" data-start="8.8" data-duration="5.54" data-track-index="2" data-volume="0.7"></audio><audio id="sfx1" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="9.1" data-duration="2.12" data-track-index="3" data-volume="0.8"></audio><audio id="sfx2" class="clip" src="assets/sfx/pop.mp3" data-start="13.2" data-duration="0.72" data-track-index="2" data-volume="0.5"></audio><audio id="sfx3" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="17.0" data-duration="0.57" data-track-index="3" data-volume="0.5"></audio><audio id="sfx4" class="clip" src="assets/sfx/typing.mp3" data-start="18.5" data-duration="1.54" data-track-index="2" data-volume="0.35"></audio><audio id="sfx5" class="clip" src="assets/sfx/impact-bass-2.mp3" data-start="29.2" data-duration="2.59" data-track-index="3" data-volume="0.9"></audio><audio id="sfx6" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="33.0" data-duration="0.57" data-track-index="2" data-volume="0.5"></audio><audio id="sfx7" class="clip" src="assets/sfx/ping.mp3" data-start="36.0" data-duration="1.32" data-track-index="3" data-volume="0.6"></audio><audio id="sfx8" class="clip" src="assets/sfx/glitch-1.mp3" data-start="46.0" data-duration="2.64" data-track-index="2" data-volume="0.6"></audio><audio id="sfx9" class="clip" src="assets/sfx/whoosh.mp3" data-start="49.0" data-duration="0.57" data-track-index="3" data-volume="0.5"></audio><audio id="sfx10" class="clip" src="assets/sfx/chime.mp3" data-start="53.0" data-duration="2.54" data-track-index="2" data-volume="0.4"></audio><audio id="sfx11" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="58.5" data-duration="0.57" data-track-index="3" data-volume="0.5"></audio><audio id="sfx12" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="61.6" data-duration="2.12" data-track-index="2" data-volume="0.8"></audio><audio id="sfx13" class="clip" src="assets/sfx/click.mp3" data-start="65.3" data-duration="0.37" data-track-index="3" data-volume="0.5"></audio><audio id="sfx14" class="clip" src="assets/sfx/click.mp3" data-start="65.8" data-duration="0.37" data-track-index="2" data-volume="0.5"></audio><audio id="sfx15" class="clip" src="assets/sfx/click.mp3" data-start="66.3" data-duration="0.37" data-track-index="3" data-volume="0.5"></audio><audio id="sfx16" class="clip" src="assets/sfx/click.mp3" data-start="66.8" data-duration="0.37" data-track-index="2" data-volume="0.5"></audio><audio id="sfx17" class="clip" src="assets/sfx/pop.mp3" data-start="70.3" data-duration="0.72" data-track-index="3" data-volume="0.5"></audio><audio id="sfx18" class="clip" src="assets/sfx/pop.mp3" data-start="70.9" data-duration="0.72" data-track-index="2" data-volume="0.5"></audio><audio id="sfx19" class="clip" src="assets/sfx/pop.mp3" data-start="71.5" data-duration="0.72" data-track-index="3" data-volume="0.5"></audio><audio id="sfx20" class="clip" src="assets/sfx/pop.mp3" data-start="72.0" data-duration="0.72" data-track-index="2" data-volume="0.5"></audio><audio id="sfx21" class="clip" src="assets/sfx/glitch-2.mp3" data-start="72.5" data-duration="3.50" data-track-index="3" data-volume="0.7"></audio><audio id="sfx22" class="clip" src="assets/sfx/error.mp3" data-start="74.0" data-duration="1.62" data-track-index="2" data-volume="0.5"></audio><audio id="sfx23" class="clip" src="assets/sfx/notification.mp3" data-start="77.2" data-duration="2.46" data-track-index="3" data-volume="0.6"></audio><audio id="sfx24" class="clip" src="assets/sfx/riser.mp3" data-start="79.0" data-duration="8.00" data-track-index="2" data-volume="0.5"></audio><audio id="sfx25" class="clip" src="assets/sfx/impact-bass-2.mp3" data-start="81.0" data-duration="2.59" data-track-index="3" data-volume="0.8"></audio>
+    </div>
+    <script>
+      const fmt = (n) => Math.round(n).toLocaleString("ru-RU").replace(/\s/g, "\u202f");
+      const tl = gsap.timeline({ paused: true });
+            tl.fromTo("#room-img", {scale: 1.0}, {scale: 1.08, duration: 5.0, ease: "none"}, 0.0);
+      tl.fromTo("#sit-img", {scale: 1.0}, {scale: 1.08, duration: 4.0, ease: "none"}, 5.0);
+      tl.fromTo("#title-img", {scale: 1.0}, {scale: 1.08, duration: 4.0, ease: "none"}, 9.0);
+      tl.fromTo("#title-kick", {opacity: 0}, {opacity: 1, duration: 0.3}, 9.1);
+      tl.fromTo("#title-h", {opacity: 0, scale: 1.25}, {opacity: 1, scale: 1, duration: 0.35, ease: "power4.out"}, 9.15);
+      tl.fromTo("#lift-img", {scale: 1.0}, {scale: 1.08, duration: 4.0, ease: "none"}, 13.0);
+      tl.fromTo("#lift-hud", {opacity: 0, y: -20}, {opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}, 13.05);
+      tl.fromTo("#lift-tag", {opacity: 0, x: -20}, {opacity: 1, x: 0, duration: 0.25, ease: "power3.out"}, 13.3);
+      tl.fromTo("#weight-one", {opacity: 0, scale: 0.6}, {opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)"}, 17.3);
+      tl.to("#weight-one", {opacity: 0, duration: 0.25}, 20.6);
+      tl.fromTo("#weight-grid i", {opacity: 0, scale: 0.3}, {opacity: 1, scale: 1, duration: 0.2, stagger: 0.012, ease: "power2.out"}, 20.8);
+      tl.fromTo("#weight-l1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 21.2);
+      tl.to("#weight-l1", {opacity: 0, duration: 0.25}, 23.9);
+      tl.to("#weight-grid", {scale: 0.82, duration: 0.5, ease: "power2.inOut"}, 23.9);
+      tl.to("#weight-grid i", {backgroundColor: "#c9a86a", duration: 0.3, stagger: 0.004}, 24.0);
+      tl.fromTo("#weight-l2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 24.1);
+      tl.to(["#weight-l2", "#weight-grid"], {opacity: 0, duration: 0.25}, 28.9);
+      tl.fromTo("#weight-l3", {opacity: 0, scale: 1.3}, {opacity: 1, scale: 1, duration: 0.35, ease: "power4.out"}, 29.2);
+      tl.fromTo("#bills-img", {scale: 1.0}, {scale: 1.08, duration: 8.0, ease: "none"}, 33.0);
+      tl.fromTo("#bills-hud", {opacity: 0, y: -20}, {opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}, 33.05);
+      tl.fromTo("#bills-tag", {opacity: 0, x: -20}, {opacity: 1, x: 0, duration: 0.25, ease: "power3.out"}, 33.3);
+      tl.fromTo("#bills-ring", {opacity: 0, scale: 1.6}, {opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)"}, 36.0);
+      tl.fromTo("#bills-bait", {opacity: 0, y: 20}, {opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}, 36.2);
+      tl.fromTo("#lamp-img", {scale: 1.0}, {scale: 1.08, duration: 5.0, ease: "none"}, 41.0);
+      tl.fromTo("#lamp-hud", {opacity: 0, y: -20}, {opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}, 41.05);
+      tl.fromTo("#rule-k", {opacity: 0}, {opacity: 1, duration: 0.2}, 46.1);
+      tl.fromTo("#rule-h", {opacity: 0, y: 20}, {opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}, 46.2);
+      tl.fromTo("#drive-img", {scale: 1.0}, {scale: 1.08, duration: 4.0, ease: "none"}, 49.0);
+      tl.fromTo("#drive-hud", {opacity: 0, y: -20}, {opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}, 49.05);
+      tl.fromTo("#drive-tag", {opacity: 0, x: -20}, {opacity: 1, x: 0, duration: 0.25, ease: "power3.out"}, 49.3);
+      tl.fromTo("#bank-img", {scale: 1.0}, {scale: 1.08, duration: 2.8, ease: "none"}, 53.0);
+      tl.fromTo("#bank-hud", {opacity: 0, y: -20}, {opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}, 53.05);
+      tl.fromTo("#teller-img", {scale: 1.0}, {scale: 1.08, duration: 2.7, ease: "none"}, 55.8);
+      tl.fromTo("#teller-hud", {opacity: 0, y: -20}, {opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}, 55.849999999999994);
+      tl.fromTo("#report-a", {opacity: 0, y: 20}, {opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}, 58.7);
+      tl.fromTo("#report-b", {opacity: 0, y: 20}, {opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}, 60.0);
+      tl.fromTo("#report-c", {opacity: 0, y: 20}, {opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}, 61.5);
+      tl.fromTo("#report-s", {opacity: 0, scale: 2.2, rotation: -14}, {opacity: 1, scale: 1, rotation: -6, duration: 0.25, ease: "power4.in"}, 61.6);
+      tl.fromTo("#plan-t", {opacity: 0, y: 20}, {opacity: 1, y: 0, duration: 0.3}, 64.1);
+      tl.fromTo("#plan-line", {scaleX: 0}, {scaleX: 1, duration: 0.5, ease: "power2.out"}, 64.6);
+      tl.fromTo("#plan-b0", {scaleY: 0}, {scaleY: 1, duration: 0.35, ease: "back.out(1.6)"}, 65.3);
+      tl.fromTo("#plan-b1", {scaleY: 0}, {scaleY: 1, duration: 0.35, ease: "back.out(1.6)"}, 65.8);
+      tl.fromTo("#plan-b2", {scaleY: 0}, {scaleY: 1, duration: 0.35, ease: "back.out(1.6)"}, 66.3);
+      tl.fromTo("#plan-b3", {scaleY: 0}, {scaleY: 1, duration: 0.35, ease: "back.out(1.6)"}, 66.8);
+      tl.fromTo("#plan-u", {opacity: 0}, {opacity: 1, duration: 0.3}, 67.6);
+      tl.fromTo("#next-img", {scale: 1.0}, {scale: 1.08, duration: 2.5, ease: "none"}, 70.0);
+      tl.fromTo("#next-hud", {opacity: 0, y: -20}, {opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}, 70.05);
+      { const o = {c: 100000000, b: 0}; tl.to(o, {c: 99500000, b: 500000, duration: 0.35, ease: "power2.out",
+              onUpdate: () => { document.querySelector("#next-cash").textContent = fmt(o.c); document.querySelector("#next-bank").textContent = fmt(o.b); } }, 70.2); }
+      { const o = {c: 99500000, b: 500000}; tl.to(o, {c: 99000000, b: 1000000, duration: 0.35, ease: "power2.out",
+              onUpdate: () => { document.querySelector("#next-cash").textContent = fmt(o.c); document.querySelector("#next-bank").textContent = fmt(o.b); } }, 70.8); }
+      { const o = {c: 99000000, b: 1000000}; tl.to(o, {c: 98500000, b: 1500000, duration: 0.35, ease: "power2.out",
+              onUpdate: () => { document.querySelector("#next-cash").textContent = fmt(o.c); document.querySelector("#next-bank").textContent = fmt(o.b); } }, 71.4); }
+      { const o = {c: 98500000, b: 1500000}; tl.to(o, {c: 98000000, b: 2000000, duration: 0.35, ease: "power2.out",
+              onUpdate: () => { document.querySelector("#next-cash").textContent = fmt(o.c); document.querySelector("#next-bank").textContent = fmt(o.b); } }, 72.0); }
+      tl.fromTo("#next-chip", {opacity: 0, scale: 0.7}, {opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)"}, 71.9);
+      tl.fromTo("#struct-h", {opacity: 0, scale: 1.4}, {opacity: 1, scale: 1, duration: 0.3, ease: "power4.out"}, 72.7);
+      tl.fromTo("#struct-p", {opacity: 0}, {opacity: 1, duration: 0.3}, 73.2);
+      tl.fromTo("#struct-st", {opacity: 0, scale: 2, rotation: -12}, {opacity: 1, scale: 1, rotation: -5, duration: 0.25, ease: "power4.in"}, 74.0);
+      tl.fromTo("#struct-fill", {scaleX: 0}, {scaleX: 0.35, duration: 1.6, ease: "power2.inOut"}, 74.5);
+      { const o = {v: 0}; tl.to(o, {v: 35, duration: 1.6, ease: "power2.inOut", onUpdate: () => { document.querySelector("#struct-pct").textContent = Math.round(o.v) + "%"; } }, 74.5); }
+      tl.fromTo("#analyst-img", {scale: 1.0}, {scale: 1.08, duration: 4.0, ease: "none"}, 77.0);
+      tl.fromTo("#analyst-hud", {opacity: 0, y: -20}, {opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}, 77.05);
+      { const o = {v: 35}; tl.to(o, {v: 60, duration: 2, ease: "power2.inOut",
+          onUpdate: () => { document.querySelector("#analyst-susp").textContent = Math.round(o.v) + "%"; } }, 78.0); }
+      tl.fromTo("#final-img", {scale: 1.0}, {scale: 1.08, duration: 6.0, ease: "none"}, 81.0);
+      tl.fromTo("#final-h", {opacity: 0, scale: 1.3}, {opacity: 1, scale: 1, duration: 0.35, ease: "power4.out"}, 82.2);
+      tl.fromTo("#final-p", {opacity: 0}, {opacity: 1, duration: 0.3}, 83.2);
+      tl.fromTo("#final-cta", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "back.out(1.6)"}, 84.2);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
