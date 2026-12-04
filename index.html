@@ -32,7 +32,7 @@ p{margin:0}a{color:inherit}
 .cd::after{content:"";position:absolute;left:50%;top:-34px;width:70px;height:70px;margin-left:-35px;border-radius:50%;background:radial-gradient(circle,rgba(255,190,90,.28),transparent 65%);animation:flick 2.2s ease-in-out infinite alternate}
 @keyframes flick{0%{transform:scale(1) rotate(-2deg);opacity:.9}50%{transform:scale(1.08,.94) rotate(2deg);opacity:1}100%{transform:scale(.95,1.06) rotate(-1deg);opacity:.85}}
 .menu{background:var(--bur2);color:var(--cream);border-radius:999px 999px 22px 22px;padding:64px 26px 30px;border:1px solid rgba(201,169,122,.55);outline:6px solid var(--bur2);outline-offset:-12px;box-shadow:0 30px 60px -30px #000;text-align:center}
-.music{position:fixed;right:14px;top:14px;z-index:20;min-width:44px;height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(201,169,122,.6);background:rgba(74,15,26,.85);color:var(--cream);font:500 13px 'Manrope',sans-serif;display:flex;align-items:center;gap:8px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.music{position:fixed;right:14px;top:14px;z-index:20;min-width:44px;height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(201,169,122,.6);background:rgba(74,15,26,.85);color:var(--cream);font:500 13px 'Manrope',sans-serif;text-decoration:none;display:flex;align-items:center;gap:8px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .music:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .garland{position:relative;height:34px;overflow:hidden}
 .garland svg{position:absolute;inset:0;width:100%;height:100%}
@@ -55,7 +55,7 @@ p{margin:0}a{color:inherit}
 </head>
 <body>
 <div class="snow" id="snow" aria-hidden="true"></div>
-<button class="music" id="mus" type="button" aria-pressed="false">♪ <span id="mlab">музыка</span></button>
+<a class="music" href="https://youtu.be/SkCsBCjcJwg" target="_blank" rel="noopener" aria-label="Включить песню Feduk — Хлопья летят наверх на YouTube">♪ Feduk</a>
 
 <!-- HERO -->
 <style>
@@ -283,17 +283,6 @@ const sn=document.getElementById('snow');let html='';
 for(let i=0;i<28;i++){const sz=(Math.random()*3+2).toFixed(1),dur=(Math.random()*10+9).toFixed(1),del=(-Math.random()*20).toFixed(1),dx=(Math.random()*60-30).toFixed(0);
 html+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${sz}px;height:${sz}px;animation-duration:${dur}s;animation-delay:${del}s;--dx:${dx}px;opacity:${(Math.random()*.5+.35).toFixed(2)}"></i>`}
 sn.innerHTML=html;
-const N={C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880,B4:493.88,C6:1046.5,G4:392};
-const mel=[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2],['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['G5',1],['G5',1],['F5',1],['D5',1],['C5',4]];
-const bt=.26;let ctx=null,on=false,timer=null;
-const bell=(f,t,d)=>{const o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2.01;
-g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+Math.max(.6,d*1.6));
-o.connect(g);o2.connect(g);g.connect(ctx.destination);o.start(t);o2.start(t);o.stop(t+2);o2.stop(t+2)};
-const play=()=>{let t=ctx.currentTime+.1;for(const[n,b]of mel){bell(N[n],t,b*bt);t+=b*bt}timer=setTimeout(()=>{if(on)play()},(t-ctx.currentTime+1.2)*1000)};
-const btn=document.getElementById('mus'),lab=document.getElementById('mlab');
-btn.addEventListener('click',()=>{try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();
-if(on){on=false;clearTimeout(timer);ctx.suspend();lab.textContent='музыка';btn.setAttribute('aria-pressed','false')}
-else{on=true;ctx.resume();play();lab.textContent='пауза';btn.setAttribute('aria-pressed','true')}}catch(e){lab.textContent='нет звука'}});
 }
 </script>
 </body>
