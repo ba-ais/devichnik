@@ -55,7 +55,8 @@ p{margin:0}a{color:inherit}
 </head>
 <body>
 <div class="snow" id="snow" aria-hidden="true"></div>
-<a class="music" href="https://youtu.be/SkCsBCjcJwg" target="_blank" rel="noopener" aria-label="Включить песню Feduk — Хлопья летят наверх на YouTube">♪ Feduk</a>
+<button class="music" id="mus" type="button" aria-pressed="false">♪ <span id="mlab">музыка</span></button>
+<audio id="au" src="music.mp3" loop preload="none"></audio>
 
 <!-- HERO -->
 <style>
@@ -283,6 +284,9 @@ const sn=document.getElementById('snow');let html='';
 for(let i=0;i<28;i++){const sz=(Math.random()*3+2).toFixed(1),dur=(Math.random()*10+9).toFixed(1),del=(-Math.random()*20).toFixed(1),dx=(Math.random()*60-30).toFixed(0);
 html+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${sz}px;height:${sz}px;animation-duration:${dur}s;animation-delay:${del}s;--dx:${dx}px;opacity:${(Math.random()*.5+.35).toFixed(2)}"></i>`}
 sn.innerHTML=html;
+const au=document.getElementById('au'),btn=document.getElementById('mus'),lab=document.getElementById('mlab');
+const ui=on=>{lab.textContent=on?'пауза':'музыка';btn.setAttribute('aria-pressed',String(on))};
+btn.addEventListener('click',()=>{if(au.paused){au.play().then(()=>ui(true)).catch(()=>{lab.textContent='нет звука'})}else{au.pause();ui(false)}});
 }
 </script>
 </body>
