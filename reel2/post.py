@@ -1,7 +1,7 @@
 """Edit of the rendered frames: hooks, word captions, handle, end card, zooms,
 voice-over, synthesized music and sound effects.
 
-Usage: python3 post.py <frames_dir> <vo_dir> <out.mp4> <workdir>
+Usage: python3 post.py <frames_dir> <vo_dir> <out.mp4> <workdir>   (reads timeline.json)
 """
 import math
 import subprocess
@@ -20,20 +20,22 @@ BOLD = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 ORANGE, BLUE, INK = (255, 122, 0), (46, 107, 255), (18, 18, 18)
 HANDLE = "@itaalaybekov"
 
-# timeline (matches index.html)
-S2, S3, S4, S5, S6, END = 4.15, 5.35, 9.1, 12.0, 14.8, 20.3
-CARD = 18.3
+# timeline (timeline.json, built by make_timeline.py from the voice lines)
+import json
+TL = json.loads(Path("timeline.json").read_text())
+S2, S3, S4, S5, S6, END, CARD = (TL[k] for k in ("s2", "s3", "s4", "s5", "s6", "end", "card"))
 CUTS = [S2, S3, S4, S5, S6]
-LINES = [  # file, start, text
-    ("t1.wav", 0.20, "Если корова ест только морковку — молоко станет оранжевым?"),
-    ("t2.wav", 4.25, "Смотри!"),
-    ("t3.wav", 5.45, "Почти нет. Но каротин из морковки уходит в молочный жир,"),
-    ("t4.wav", 9.15, "поэтому сливочное масло становится жёлтым."),
-    ("t5.wav", 12.25, "А если корова будет есть звёзды?"),
-    ("t6.wav", 15.00, "Получится Млечный Путь!"),
+TEXTS = [
+    "Если корова ест только морковку — молоко станет оранжевым?",
+    "Смотри!",
+    "Почти нет. Но каротин из морковки уходит в молочный жир,",
+    "поэтому сливочное масло становится жёлтым.",
+    "А если корова будет есть звёзды?",
+    "Получится Млечный Путь!",
 ]
+LINES = [(f"t{i + 1}.wav", TL["lines"][i], TEXTS[i]) for i in range(6)]
 HOOKS = [
-    (0.10, 3.95, [("МОЛОКО СТАНЕТ", INK), ("ОРАНЖЕВЫМ?", ORANGE)]),
+    (0.10, S2 - 0.12, [("МОЛОКО СТАНЕТ", INK), ("ОРАНЖЕВЫМ?", ORANGE)]),
     (S5 + 0.05, S6 - 0.08, [("А ЕСЛИ ЕСТЬ", INK), ("ЗВЁЗДЫ?", BLUE)]),
 ]
 
@@ -387,7 +389,8 @@ af = ("[0:a]highpass=f=80,equalizer=f=3000:t=q:w=1.2:g=2,"
       "acompressor=threshold=-18dB:ratio=3:attack=5:release=100:makeup=3[v];"
       "[1:a]volume=0.85[b];"
       "[v][b]amix=inputs=2:duration=longest:normalize=0,"
-      f"atrim=0:{END},loudnorm=I=-14:TP=-1.5:LRA=8[a]")
+      f"atrim=0:{END},acompressor=threshold=-14dB:ratio=4:attack=3:release=80:makeup=4,"
+      "alimiter=limit=0.6:attack=2:release=50,loudnorm=I=-14:TP=-1.5:LRA=7[a]")
 subprocess.check_call([
     "ffmpeg", "-v", "error", "-y", "-i", str(WORK / "voice.wav"), "-i", str(WORK / "bed.wav"), "-i", str(silent),
     "-filter_complex", af, "-map", "2:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
