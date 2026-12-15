@@ -1,0 +1,114 @@
+{
+  "title": "Аметист духовкада (Melek Tash, кыргызча)",
+  "out": "reels_ametist_melek_tash_ky.mp4",
+  "theme": "melek",
+  "handle": "@melek.tash",
+  "voice": {
+    "voice_id": "biokABXKofsvZPlKbROC",
+    "name": "Azhar - Calm & Friendly",
+    "model_id": "eleven_v4",
+    "language_code": "ky",
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.3,
+    "speed": 1.0
+  },
+  "lines": [
+    {
+      "cut": "s1",
+      "text": "Аметистти духовкага салсак, эмне болот?"
+    },
+    {
+      "cut": "s2",
+      "text": "Карап тур!"
+    },
+    {
+      "cut": "s3",
+      "text": "Аметист — бул кварц. Аны кызгылт көк кылган нерсе — темирдин аралашмасы."
+    },
+    {
+      "cut": "s4",
+      "text": "Төрт жүз элүү градуста ал саргаят. Сатыкта жүргөн цитриндердин көбү ушундай жол менен алынат."
+    },
+    {
+      "cut": "s5",
+      "text": "Ал эми жаратылыш муну миллиондогон жылдар бою жасайт — ошон үчүн ар бир таш кайталангыс…"
+    },
+    {
+      "cut": "s6",
+      "text": "Мына булардай."
+    }
+  ],
+  "min_scene": {
+    "s3": 3.4,
+    "s4": 4.0,
+    "s5": 3.0
+  },
+  "hooks": [
+    {
+      "from": "s1",
+      "to": "s2",
+      "lines": [
+        [
+          "АМЕТИСТ",
+          "cream"
+        ],
+        [
+          "ДУХОВКАДА?",
+          "gold"
+        ]
+      ]
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "lines": [
+        [
+          "450°",
+          "cream"
+        ],
+        [
+          "САРЫ ТАШ?",
+          "gold"
+        ]
+      ]
+    }
+  ],
+  "end_card": [
+    "ТАБИГЫЙ ТАШТАР",
+    "@melek.tash"
+  ],
+  "footage": {
+    "from": "s6",
+    "clips": [
+      {
+        "src": "../02-ametist-melek-tash/footage/melek_wrist.mp4",
+        "ss": 12.0,
+        "dur": 5.3
+      }
+    ]
+  },
+  "music": {
+    "bpm": 100,
+    "night_from": "s5"
+  },
+  "sfx": {
+    "pops": [
+      "s2",
+      "s3",
+      "s4"
+    ],
+    "sparkles": {
+      "from": "s4+1.2",
+      "count": 5,
+      "step": 0.3
+    },
+    "shimmer": "s5+0.3"
+  },
+  "labels": {
+    "quartz": "КВАРЦ",
+    "iron": "ТЕМИР",
+    "amethyst": "АМЕТИСТ",
+    "citrine": "ЦИТРИН"
+  }
+}

@@ -12,6 +12,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const W = 1080, H = 1920;
 const T = window.TIMELINE;
+const L = T.labels || {};
 const lora = new FontFace('Lora', 'url(/engine/fonts/Lora-Bold.ttf)', { weight: '700' });
 await lora.load(); document.fonts.add(lora);
 
@@ -363,10 +364,10 @@ studio.add(embers);
 const embData = [];
 { const R = rng(31); for (let i = 0; i < EMB; i++) embData.push({ x: (R() - 0.5) * 3.2, z: (R() - 0.5) * 2 + 0.3, sp: 0.4 + R() * 0.6, p: R() * 10, s: 0.5 + R() }); }
 
-const lblQuartz = labelSprite('КВАРЦ'); studio.add(lblQuartz);
-const lblIron = labelSprite('ЖЕЛЕЗО', { color: '#E9B9A0' }); studio.add(lblIron);
-const lblAmethyst = labelSprite('АМЕТИСТ', { color: '#C9A8F0' }); studio.add(lblAmethyst);
-const lblCitrine = labelSprite('ЦИТРИН', { color: '#F0B04A' }); studio.add(lblCitrine);
+const lblQuartz = labelSprite(L.quartz ?? 'КВАРЦ'); studio.add(lblQuartz);
+const lblIron = labelSprite(L.iron ?? 'ЖЕЛЕЗО', { color: '#E9B9A0' }); studio.add(lblIron);
+const lblAmethyst = labelSprite(L.amethyst ?? 'АМЕТИСТ', { color: '#C9A8F0' }); studio.add(lblAmethyst);
+const lblCitrine = labelSprite(L.citrine ?? 'ЦИТРИН', { color: '#F0B04A' }); studio.add(lblCitrine);
 
 // ------------------------------------------------------------ CAVE + GEODE (s5)
 const cave = new THREE.Scene();

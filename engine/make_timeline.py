@@ -50,5 +50,7 @@ tl = {**{k: round(v, 3) for k, v in cuts.items()},
       "lines": [round(x, 3) for x in starts], "durs": [round(x, 3) for x in durs]}
 if cfg.get("footage"):  # 3D is rendered only up to the real-footage part
     tl["render_until"] = tl[cfg["footage"]["from"]]
+if cfg.get("labels"):  # on-screen 3D labels, so one scene.js can serve several languages
+    tl["labels"] = cfg["labels"]
 out.write_text(json.dumps(tl, indent=1))
 print(json.dumps(tl))
