@@ -1,0 +1,13 @@
+{
+  "name": "itaalaybekov-reels",
+  "version": "1.0.0",
+  "description": "3D reels engine (three.js) for @itaalaybekov",
+  "main": "engine/render.mjs",
+  "scripts": {},
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}

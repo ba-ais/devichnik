@@ -1,0 +1,35 @@
+{
+  "title": "Корова и морковка",
+  "out": "reels_korova_morkovka_itaalaybekov.mp4",
+  "handle": "@itaalaybekov",
+  "voice": {
+    "voice_id": "Bh9UAT9q8DXHyT4conoC",
+    "name": "Jusup - Friendly",
+    "model_id": "eleven_multilingual_v2",
+    "language_code": "ru",
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.35,
+    "speed": 1.05
+  },
+  "lines": [
+    { "cut": "s1", "text": "Если корова ест только морковку — молоко станет оранжевым?" },
+    { "cut": "s2", "text": "Смотри!" },
+    { "cut": "s3", "text": "Почти нет. Но каротин из морковки уходит в молочный жир," },
+    { "cut": "s4", "text": "поэтому сливочное масло становится жёлтым." },
+    { "cut": "s5", "text": "А если корова будет есть звёзды?" },
+    { "cut": "s6", "text": "Получится Млечный Путь!" }
+  ],
+  "min_scene": { "s3": 3.4 },
+  "hooks": [
+    { "from": "s1", "to": "s2", "lines": [["МОЛОКО СТАНЕТ", "ink"], ["ОРАНЖЕВЫМ?", "orange"]] },
+    { "from": "s5", "to": "s6", "lines": [["А ЕСЛИ ЕСТЬ", "ink"], ["ЗВЁЗДЫ?", "blue"]] }
+  ],
+  "end_card": ["ПОДПИШИСЬ — БУДЕТ ЕЩЁ", "ИНТЕРЕСНЕЕ"],
+  "music": { "bpm": 116, "night_from": "s5" },
+  "sfx": {
+    "pops": ["s2", "s4", "s4+0.12", "s3"],
+    "sparkles": { "from": "s5+0.95", "count": 9, "step": 0.22 },
+    "shimmer": "s6+0.1"
+  }
+}

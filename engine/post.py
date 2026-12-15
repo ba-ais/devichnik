@@ -1,8 +1,11 @@
-"""Edit of the rendered frames: hooks, word captions, handle, end card, zooms,
-voice-over, synthesized music and sound effects.
+"""House-style edit of a reel (@itaalaybekov): hook stickers, one-word captions, handle,
+end card, punch-in zooms on cuts, voice-over, synthesized music + sound effects, -14 LUFS.
 
-Usage: python3 post.py <frames_dir> <vo_dir> <out.mp4> <workdir>   (reads timeline.json)
+Usage: python3 engine/post.py reels/<slug>
+Reads <reel>/reel.json, <reel>/timeline.json, <reel>/frames/f_*.jpg, <reel>/vo/t*.wav
+Writes <reel>/<reel.json "out">
 """
+import json
 import math
 import subprocess
 import sys
@@ -12,32 +15,41 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-FR, VO, OUT, WORK = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], Path(sys.argv[4])
+REEL = Path(sys.argv[1])
+CFG = json.loads((REEL / "reel.json").read_text())
+TL = json.loads((REEL / "timeline.json").read_text())
+TL.setdefault("s1", 0.0)
+FR, VO, OUT, WORK = REEL / "frames", REEL / "vo", str(REEL / CFG["out"]), REEL / "work"
 WORK.mkdir(parents=True, exist_ok=True)
 W, H, FPS = 1080, 1920, 30
 BLACK = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
 BOLD = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
-ORANGE, BLUE, INK = (255, 122, 0), (46, 107, 255), (18, 18, 18)
-HANDLE = "@itaalaybekov"
+COLORS = {"ink": (18, 18, 18), "orange": (255, 122, 0), "blue": (46, 107, 255),
+          "red": (229, 38, 43), "green": (22, 163, 74), "purple": (124, 58, 237)}
+ORANGE = COLORS["orange"]
+HANDLE = CFG.get("handle", "@itaalaybekov")
+END, CARD = TL["end"], TL["card"]
+SCENES = sorted((k for k in TL if k[0] == "s" and k[1:].isdigit()), key=lambda k: int(k[1:]))
+CUTS = [TL[k] for k in SCENES if TL[k] > 0]
 
-# timeline (timeline.json, built by make_timeline.py from the voice lines)
-import json
-TL = json.loads(Path("timeline.json").read_text())
-S2, S3, S4, S5, S6, END, CARD = (TL[k] for k in ("s2", "s3", "s4", "s5", "s6", "end", "card"))
-CUTS = [S2, S3, S4, S5, S6]
-TEXTS = [
-    "Если корова ест только морковку — молоко станет оранжевым?",
-    "Смотри!",
-    "Почти нет. Но каротин из морковки уходит в молочный жир,",
-    "поэтому сливочное масло становится жёлтым.",
-    "А если корова будет есть звёзды?",
-    "Получится Млечный Путь!",
-]
-LINES = [(f"t{i + 1}.wav", TL["lines"][i], TEXTS[i]) for i in range(6)]
-HOOKS = [
-    (0.10, S2 - 0.12, [("МОЛОКО СТАНЕТ", INK), ("ОРАНЖЕВЫМ?", ORANGE)]),
-    (S5 + 0.05, S6 - 0.08, [("А ЕСЛИ ЕСТЬ", INK), ("ЗВЁЗДЫ?", BLUE)]),
-]
+
+def at(expr):
+    """'s5', 's5+0.95', 'card', 1.25  ->  seconds"""
+    if isinstance(expr, (int, float)):
+        return float(expr)
+    for op in ("+", "-"):
+        if op in expr[1:]:
+            a, b = expr.split(op, 1)
+            return TL[a] + (float(b) if op == "+" else -float(b))
+    return TL[expr]
+
+
+LINES = [(f"t{i + 1}.wav", TL["lines"][i], l["text"]) for i, l in enumerate(CFG["lines"])]
+HOOKS = []
+for h in CFG.get("hooks", []):
+    st = at(h["from"]) + 0.08
+    en = at(h["to"]) - 0.1 if h.get("to") else st + 3.0
+    HOOKS.append((max(0.1, st), en, [(t, COLORS[c]) for t, c in h["lines"]]))
 
 
 def wav_dur(p):
@@ -122,8 +134,7 @@ def end_card_imgs():
     name = Image.new("RGBA", (b[2] - b[0] + 40, b[3] - b[1] + 40), (0, 0, 0, 0))
     ImageDraw.Draw(name).text((20 - b[0], 20 - b[1]), HANDLE, font=f1, fill=(255, 255, 255))
     f2 = ImageFont.truetype(BLACK, 58)
-    txt = "ПОДПИШИСЬ — БУДЕТ ЕЩЁ"
-    txt2 = "ИНТЕРЕСНЕЕ"
+    txt, txt2 = CFG.get("end_card", ["ПОДПИШИСЬ — БУДЕТ ЕЩЁ", "ИНТЕРЕСНЕЕ"])
     b1, b2 = f2.getbbox(txt), f2.getbbox(txt2)
     tw = max(b1[2] - b1[0], b2[2] - b2[0])
     th = (b1[3] - b1[1]) + (b2[3] - b2[1]) + 18
@@ -275,14 +286,16 @@ def put(buf, sig, at, gain=1.0):
         buf[s:e] += gain * sig[:e - s]
 
 
-BPM = 116
+MUS = CFG.get("music", {})
+BPM = MUS.get("bpm", 116)
+NIGHT = at(MUS["night_from"]) if MUS.get("night_from") else 1e9
 beat = 60 / BPM
 day = [(60, [60, 64, 67, 72]), (57, [57, 60, 64, 69]), (53, [53, 57, 60, 65]), (55, [55, 59, 62, 67])]
 night = [(57, [69, 72, 76, 81]), (53, [65, 69, 72, 77]), (48, [64, 67, 72, 76]), (55, [67, 71, 74, 79])]
 t = 0.0
 bar = 0
 while t < END - 0.2:
-    is_night = t >= S5 - 0.05
+    is_night = t >= NIGHT - 0.05
     root, arp = (night if is_night else day)[bar % 4]
     for b8 in range(8):
         tt = t + b8 * beat / 2
@@ -364,11 +377,15 @@ for c in CUTS:
     put(sfx, W_, c - 0.24, 0.22)
 for st, _, _ in HOOKS:
     put(sfx, pop(), st, 0.30)
-for at in (S2, S4, S4 + 0.12, S3):
-    put(sfx, pop(), at + 0.02, 0.22)
-for i in range(9):  # stars eaten (scene.js: t0 = S5 + 0.15 + i*0.22, 0.9 s flight)
-    put(sfx, sparkle(), S5 + 0.15 + i * 0.22 + 0.8, 0.10)
-put(sfx, shimmer(), S6 + 0.1, 0.35)
+SFX = CFG.get("sfx", {})
+for p_ in SFX.get("pops", []):  # objects popping in
+    put(sfx, pop(), at(p_) + 0.02, 0.22)
+if "sparkles" in SFX:  # e.g. stars eaten one by one
+    sp = SFX["sparkles"]
+    for i in range(sp["count"]):
+        put(sfx, sparkle(), at(sp["from"]) + i * sp["step"], 0.10)
+if "shimmer" in SFX:  # magical reveal
+    put(sfx, shimmer(), at(SFX["shimmer"]), 0.35)
 put(sfx, pop(), CARD + 0.1, 0.30)
 put(sfx, pop(), CARD + 0.35, 0.25)
 
