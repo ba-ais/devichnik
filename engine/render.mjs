@@ -25,13 +25,17 @@ page.on('console', (m) => console.log('[page]', m.text()));
 page.on('pageerror', (e) => console.log('[pageerror]', e.message));
 await page.goto(`http://127.0.0.1:${port}/engine/index.html?reel=${encodeURIComponent(reel)}`);
 await page.waitForFunction(() => window.READY === true, null, { timeout: 120000 });
-const end = await page.evaluate(() => window.TIMELINE.end);
+const end = await page.evaluate(() => window.TIMELINE.render_until ?? window.TIMELINE.end);
 const FPS = 30;
-const times = only ?? Array.from({ length: Math.round(end * FPS) }, (_, i) => i / FPS);
+// RENDER_FROM / RENDER_TO (seconds) re-render only part of the frames, keeping their numbering
+const i0 = Math.round((Number(process.env.RENDER_FROM) || 0) * FPS);
+const i1 = process.env.RENDER_TO ? Math.round(Number(process.env.RENDER_TO) * FPS) : Math.round(end * FPS);
+const idx = only ? only.map((_, k) => k) : Array.from({ length: i1 - i0 }, (_, k) => i0 + k);
+const times = only ?? idx.map((i) => i / FPS);
 const t0 = Date.now();
 for (let i = 0; i < times.length; i++) {
   await page.evaluate((t) => window.renderAt(t), times[i]);
-  const name = only ? `t_${times[i].toFixed(2)}.jpg` : `f_${String(i).padStart(5, '0')}.jpg`;
+  const name = only ? `t_${times[i].toFixed(2)}.jpg` : `f_${String(idx[i]).padStart(5, '0')}.jpg`;
   await page.screenshot({ path: path.join(out, name), type: 'jpeg', quality: 95 });
   if (i % 30 === 0) console.log(`frame ${i}/${times.length}  ${((Date.now() - t0) / (i + 1)).toFixed(0)} ms/frame`);
 }

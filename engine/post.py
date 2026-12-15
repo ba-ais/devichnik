@@ -24,8 +24,12 @@ WORK.mkdir(parents=True, exist_ok=True)
 W, H, FPS = 1080, 1920, 30
 BLACK = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
 BOLD = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
+LORA = str(Path(__file__).parent / "fonts" / "Lora-Bold.ttf")
 COLORS = {"ink": (18, 18, 18), "orange": (255, 122, 0), "blue": (46, 107, 255),
-          "red": (229, 38, 43), "green": (22, 163, 74), "purple": (124, 58, 237)}
+          "red": (229, 38, 43), "green": (22, 163, 74), "purple": (124, 58, 237),
+          # Melek Tash brand
+          "cream": (239, 233, 223), "gold": (201, 164, 92), "forest": (22, 33, 26)}
+THEME = CFG.get("theme", "itaalaybekov")  # "itaalaybekov" (house) or "melek" (Melek Tash brand)
 ORANGE = COLORS["orange"]
 HANDLE = CFG.get("handle", "@itaalaybekov")
 END, CARD = TL["end"], TL["card"]
@@ -79,6 +83,8 @@ for i in range(len(WORDS) - 1):
 
 # ------------------------------------------------------------ graphics
 def sticker(lines):
+    if THEME == "melek":
+        return sticker_melek(lines)
     fonts = [ImageFont.truetype(BLACK, 78), ImageFont.truetype(BLACK, 104)]
     pad_x, pad_y, gap = 48, 30, 6
     boxes = [f.getbbox(t) for (t, _), f in zip(lines, fonts)]
@@ -97,6 +103,39 @@ def sticker(lines):
         d.text((m + (bw - (b[2] - b[0])) / 2 - b[0], y - b[1]), t, font=f, fill=col)
         y += b[3] - b[1] + gap
     return img.rotate(-2.5, resample=Image.BICUBIC, expand=True)
+
+
+def sticker_melek(lines):
+    """Melek Tash: deep-green card, thin gold frame, Lora caps in cream + gold, no tilt."""
+    fonts = [ImageFont.truetype(LORA, 70), ImageFont.truetype(LORA, 92)]
+    pad_x, pad_y, gap = 60, 38, 10
+    boxes = [f.getbbox(t) for (t, _), f in zip(lines, fonts)]
+    tw = max(b[2] - b[0] for b in boxes)
+    th = sum(b[3] - b[1] for b in boxes) + gap
+    bw, bh = tw + 2 * pad_x, th + 2 * pad_y
+    m = 40
+    img = Image.new("RGBA", (bw + 2 * m, bh + 2 * m), (0, 0, 0, 0))
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle((m + 4, m + 12, m + bw + 4, m + bh + 12), 26, fill=(0, 0, 0, 120))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((m, m, m + bw, m + bh), 26, fill=COLORS["forest"] + (245,))
+    d.rounded_rectangle((m + 10, m + 10, m + bw - 10, m + bh - 10), 20, outline=COLORS["gold"] + (255,), width=3)
+    y = m + pad_y
+    for (t, col), f, b in zip(lines, fonts, boxes):
+        d.text((m + (bw - (b[2] - b[0])) / 2 - b[0], y - b[1]), t, font=f, fill=col)
+        y += b[3] - b[1] + gap
+    return img
+
+
+def corner_logo():
+    f = ImageFont.truetype(LORA, 40)
+    text = "M E L E K   T A S H"
+    b = f.getbbox(text)
+    img = Image.new("RGBA", (b[2] - b[0] + 30, b[3] - b[1] + 30), (0, 0, 0, 0))
+    ImageDraw.Draw(img).text((15 - b[0], 15 - b[1]), text, font=f, fill=COLORS["cream"] + (235,),
+                             stroke_width=2, stroke_fill=(0, 0, 0, 90))
+    return img
 
 
 CAP_FONT = ImageFont.truetype(BLACK, 96)
@@ -148,7 +187,23 @@ def end_card_imgs():
     return name.rotate(-2, resample=Image.BICUBIC, expand=True), pill.rotate(-2, resample=Image.BICUBIC, expand=True)
 
 
+def end_card_melek():
+    """Full-screen deep-green card: MELEK TASH in gold Lora, gold rule, tagline + handle in cream."""
+    card = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(card)
+    f1, f2, f3 = ImageFont.truetype(LORA, 128), ImageFont.truetype(BOLD, 44), ImageFont.truetype(BOLD, 46)
+    tag, handle = CFG.get("end_card", ["НАТУРАЛЬНЫЕ КАМНИ", HANDLE])
+    tag = " ".join(tag)  # letter-spaced
+    for text, f, y, col in (("MELEK TASH", f1, 800, COLORS["gold"]), (tag, f2, 975, COLORS["cream"]), (handle, f3, 1060, COLORS["cream"])):
+        b = f.getbbox(text)
+        d.text(((W - (b[2] - b[0])) / 2 - b[0], y - b[1]), text, font=f, fill=col + (255,))
+    d.line((W / 2 - 160, 935, W / 2 + 160, 935), fill=COLORS["gold"] + (255,), width=3)
+    return card
+
+
 STICKERS = [sticker(l) for _, _, l in HOOKS]
+CORNER = corner_logo() if THEME == "melek" else None
+MELEK_CARD = end_card_melek() if THEME == "melek" else None
 HANDLE_IMG = handle_img()
 CARD_NAME, CARD_PILL = end_card_imgs()
 
@@ -180,13 +235,33 @@ def zoom_for(t):
 
 # ------------------------------------------------------------ video
 frames = sorted(FR.glob("f_*.jpg"))
+NFR = int(round(END * FPS))
+F0, FOOT = 1e9, []
+if CFG.get("footage"):  # real product footage after a cut (e.g. the brand's own video)
+    F0 = at(CFG["footage"]["from"])
+    fdir = WORK / "footage"
+    if fdir.exists():
+        for old in fdir.glob("*.jpg"):
+            old.unlink()
+    fdir.mkdir(exist_ok=True)
+    for ci, c in enumerate(CFG["footage"]["clips"]):
+        subprocess.check_call([
+            "ffmpeg", "-v", "error", "-y", "-ss", str(c["ss"]), "-t", str(c["dur"]), "-i", str(REEL / c["src"]),
+            "-vf", f"fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},"
+                   "eq=contrast=1.04:saturation=1.08,unsharp=5:5:0.6",
+            "-q:v", "2", str(fdir / f"c{ci:02d}_%05d.jpg")])
+    FOOT = sorted(fdir.glob("c*_*.jpg"))
 silent = WORK / "video.mp4"
 enc = subprocess.Popen(
     ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
      "-vf", "noise=alls=3:allf=t", "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", str(silent)],
     stdin=subprocess.PIPE)
-for i, fp in enumerate(frames):
+for i in range(NFR):
     t = i / FPS
+    if t >= F0 and FOOT:
+        fp = FOOT[min(len(FOOT) - 1, int((t - F0) * FPS))]
+    else:
+        fp = frames[min(len(frames) - 1, i)]
     img = Image.open(fp).convert("RGB")
     z = zoom_for(t)
     if z > 1.0:
@@ -194,7 +269,16 @@ for i, fp in enumerate(frames):
         img = img.transform((W, H), Image.EXTENT, ((W - cw) / 2, (H - ch) / 2, (W + cw) / 2, (H + ch) / 2), Image.BICUBIC)
     img = img.convert("RGBA")
 
-    if t >= CARD:  # end card
+    if CORNER is not None and t < CARD:
+        img.alpha_composite(CORNER, (40, 190))
+    if t >= CARD and MELEK_CARD is not None:
+        k = min(1.0, (t - CARD) / 0.45)
+        img.alpha_composite(Image.new("RGBA", (W, H), COLORS["forest"] + (int(225 * k),)))
+        kk = easeo = min(1.0, max(0.0, (t - CARD - 0.15) / 0.5))
+        card = MELEK_CARD.copy()
+        card.putalpha(card.getchannel("A").point(lambda v: int(v * kk)))
+        img.alpha_composite(card, (0, int(30 * (1 - kk))))
+    elif t >= CARD:  # end card
         k = min(1.0, (t - CARD) / 0.4)
         dark = Image.new("RGBA", (W, H), (5, 10, 35, int(150 * k)))
         img.alpha_composite(dark)
@@ -221,7 +305,7 @@ for i, fp in enumerate(frames):
     enc.stdin.write(img.convert("RGB").tobytes())
 enc.stdin.close()
 enc.wait()
-print("frames:", len(frames))
+print("frames:", NFR, "(3D:", len(frames), "footage:", len(FOOT), ")")
 
 # ------------------------------------------------------------ audio
 SR = 48000
