@@ -20,7 +20,9 @@ const server = http.createServer((req, res) => {
 const port = server.address().port;
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+const rcfg = JSON.parse(fs.readFileSync(path.join(root, reel, 'reel.json'), 'utf8'));
+const [VW, VH] = rcfg.render_size || [1080, 1920];
+const page = await browser.newPage({ viewport: { width: VW, height: VH } });
 page.on('console', (m) => console.log('[page]', m.text()));
 page.on('pageerror', (e) => console.log('[pageerror]', e.message));
 await page.goto(`http://127.0.0.1:${port}/engine/index.html?reel=${encodeURIComponent(reel)}`);

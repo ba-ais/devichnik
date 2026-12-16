@@ -18,6 +18,8 @@ reel = Path(sys.argv[1])
 out = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else reel / "timeline.json"
 cfg = json.loads((reel / "reel.json").read_text())
 min_scene = cfg.get("min_scene", {})
+pace = cfg.get("pace", {})
+CUT_GAP, LINE_GAP, CARD_AFTER, CARD_LEN = pace.get("cut_gap", 0.40), pace.get("line_gap", 0.18), pace.get("card_after", 1.9), pace.get("card_len", 2.0)
 
 durs = []
 for i in range(1, len(cfg["lines"]) + 1):
@@ -33,23 +35,25 @@ for i, (line, d) in enumerate(zip(cfg["lines"], durs)):
         cur_scene = cut or "s1"
         st = 0.20
     elif cut:
-        c = end + 0.40
+        c = end + CUT_GAP
         if cur_scene in min_scene:
             c = max(c, cuts[cur_scene] + min_scene[cur_scene])
         cuts[cut] = c
         cur_scene = cut
         st = c + 0.10
     else:
-        st = end + 0.18
+        st = end + LINE_GAP
     starts.append(st)
     end = st + d
 
-card = end + 1.9
+card = end + CARD_AFTER
 tl = {**{k: round(v, 3) for k, v in cuts.items()},
-      "card": round(card, 3), "end": round(card + 2.0, 3),
+      "card": round(card, 3), "end": round(card + CARD_LEN, 3),
       "lines": [round(x, 3) for x in starts], "durs": [round(x, 3) for x in durs]}
 if cfg.get("footage"):  # 3D is rendered only up to the real-footage part
     tl["render_until"] = tl[cfg["footage"]["from"]]
+if cfg.get("render_size"):
+    tl["render_size"] = cfg["render_size"]
 if cfg.get("labels"):  # on-screen 3D labels, so one scene.js can serve several languages
     tl["labels"] = cfg["labels"]
 out.write_text(json.dumps(tl, indent=1))

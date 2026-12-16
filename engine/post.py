@@ -63,7 +63,20 @@ def wav_dur(p):
 
 # ------------------------------------------------------------ word timings
 WORDS = []  # (start, end, word)
+CAPS = CFG.get("captions", {})
+EXPLAINER = CAPS.get("style") == "explainer"
 for fn, st, text in LINES:
+    meta = VO / fn.replace(".wav", ".json")
+    if meta.exists():
+        m = json.loads(meta.read_text())
+        if m.get("text") == text:
+            for w, a, b in m["words"]:
+                w = w.strip("«»\"()—–-")
+                if not w:
+                    continue
+                w = w.rstrip(",.;:") if EXPLAINER else w.strip(",.").upper()
+                WORDS.append((st + a, st + b, w))
+            continue
     d = wav_dur(VO / fn)
     words = [w for w in text.replace("—", " ").split() if w.strip()]
     weights = [len(w.strip(",.?!")) + 2 for w in words]
@@ -73,6 +86,17 @@ for fn, st, text in LINES:
         dt = d * k / tot
         WORDS.append((t, t + dt, w.strip(",.").upper()))
         t += dt
+if EXPLAINER:  # 1-2 words per caption, like the reference explainers
+    grp, i = [], 0
+    while i < len(WORDS):
+        a = WORDS[i]
+        if (i + 1 < len(WORDS) and len(a[2]) + len(WORDS[i + 1][2]) <= CAPS.get("pair_chars", 13)
+                and a[2][-1] not in "?!" and WORDS[i + 1][0] - a[1] < 0.25 and len(a[2]) <= 9):
+            b = WORDS[i + 1]
+            grp.append((a[0], b[1], a[2] + " " + b[2])); i += 2
+        else:
+            grp.append(a); i += 1
+    WORDS = grp
 # keep each word on screen until the next one starts (unless a long gap)
 for i in range(len(WORDS) - 1):
     s, e, w = WORDS[i]
@@ -156,6 +180,39 @@ def caption(word):
         out.alpha_composite(img)
         _cap_cache[word] = out
     return _cap_cache[word]
+
+
+HL = [h.lower() for h in CAPS.get("highlight", [])]
+HL_COLOR = tuple(CAPS.get("hl_color", [242, 193, 78]))
+EX_FONT = ImageFont.truetype(CAPS.get("font", str(Path(__file__).parent / "fonts" / "Montserrat-ExtraBold.ttf")), CAPS.get("size", 76))
+
+
+def caption_ex(text):
+    """White words with a black outline; words starting with a highlight stem are gold."""
+    if text in _cap_cache:
+        return _cap_cache[text]
+    sw = CAPS.get("stroke", 8)
+    words = text.split(" ")
+    space = EX_FONT.getlength(" ")
+    widths = [EX_FONT.getlength(w) for w in words]
+    asc, desc = EX_FONT.getmetrics()
+    tw = int(sum(widths) + space * (len(words) - 1)) + 2 * sw + 40
+    th = asc + desc + 2 * sw + 40
+    img = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    x = 20 + sw
+    for w, wd in zip(words, widths):
+        lw = w.lower()
+        col = HL_COLOR if any(lw.startswith(h) for h in HL) else (255, 255, 255)
+        d.text((x, 20 + sw), w, font=EX_FONT, fill=col, stroke_width=sw, stroke_fill=(0, 0, 0))
+        x += wd + space
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    sh.putalpha(img.getchannel("A").filter(ImageFilter.GaussianBlur(7)).point(lambda v: v // 2))
+    out = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    out.alpha_composite(sh, (0, 5))
+    out.alpha_composite(img)
+    _cap_cache[text] = out
+    return out
 
 
 def handle_img():
@@ -247,7 +304,7 @@ if CFG.get("footage"):  # real product footage after a cut (e.g. the brand's own
     for ci, c in enumerate(CFG["footage"]["clips"]):
         subprocess.check_call([
             "ffmpeg", "-v", "error", "-y", "-ss", str(c["ss"]), "-t", str(c["dur"]), "-i", str(REEL / c["src"]),
-            "-vf", f"fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},"
+            "-vf", (f"crop={c['crop']}," if c.get("crop") else "") + f"fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},"
                    "eq=contrast=1.04:saturation=1.08,unsharp=5:5:0.6",
             "-q:v", "2", str(fdir / f"c{ci:02d}_%05d.jpg")])
     FOOT = sorted(fdir.glob("c*_*.jpg"))
@@ -263,6 +320,8 @@ for i in range(NFR):
     else:
         fp = frames[min(len(frames) - 1, i)]
     img = Image.open(fp).convert("RGB")
+    if img.size != (W, H):
+        img = img.resize((W, H), Image.LANCZOS)
     z = zoom_for(t)
     if z > 1.0:
         cw, ch = W / z, H / z
@@ -297,9 +356,9 @@ for i in range(NFR):
         for ws, we, w in WORDS:
             if ws <= t < we:
                 s = 0.75 + 0.25 * ease_back((t - ws) / 0.12)
-                cap = caption(w)
+                cap = caption_ex(w) if EXPLAINER else caption(w)
                 sc = min(1.0, 980 / cap.width) * s
-                paste_scaled(img, cap, W / 2, 1340, sc)
+                paste_scaled(img, cap, W / 2, CAPS.get("y", 1340), sc)
                 break
         img.alpha_composite(HANDLE_IMG, ((W - HANDLE_IMG.width) // 2, 1500))
     enc.stdin.write(img.convert("RGB").tobytes())
