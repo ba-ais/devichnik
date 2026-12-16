@@ -29,6 +29,11 @@ def color_mask(fr, rule):
         return (r > 120) & (r - g > 60) & (r - b > 50)
     if rule == "redtext_soft":  # also the faint / blurred edges of the paint (for inpainting)
         return (r - (g + b) // 2 > 22) & (r > 90)
+    if rule == "overlay":    # white or yellow letters with a dark outline (flat text laid over the video)
+        mx, mn = a.max(2), a.min(2)
+        light = (mn > 195) | ((r > 200) & (g > 160) & (b < 110))
+        dark = cv2.dilate((mx < 75).astype(np.uint8), K3, iterations=2) > 0
+        return light & dark
     raise ValueError(rule)
 
 
@@ -73,6 +78,30 @@ def detect_text(fr, sg):
     return q + [x0, y0]
 
 
+def detect_overlay(fr, sg):
+    x0, y0, x1, y1 = sg["roi"]
+    m = color_mask(fr[y0:y1, x0:x1], "overlay").astype(np.uint8)
+    if m.sum() < sg.get("min_px", 150):
+        return None
+    # keep the biggest cluster of letters (snowflakes and highlights are small and apart)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(cv2.dilate(m, np.ones((15, 25), np.uint8)))
+    if n < 2:
+        return None
+    if sg.get("union"):  # a block of several lines: every big cluster
+        keep = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= sg.get("min_cluster", 1500)]
+        if not keep:
+            return None
+        m = m & np.isin(lab, keep).astype(np.uint8)
+    else:
+        k = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))
+        m = m & (lab == k).astype(np.uint8)
+    if m.sum() < sg.get("min_px", 150):
+        return None
+    x, y, bw, bh = cv2.boundingRect(cv2.findNonZero(m))
+    q = np.float32([[x, y], [x + bw, y], [x + bw, y + bh], [x, y + bh]])
+    return q + [x0, y0]
+
+
 def track(src, sg, fps=30):
     """Per-frame quads for a sign over [t0, t1], smoothed; frames are numbered from the start of the video."""
     w, h = map(int, subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", str(src)]).decode().split(","))
@@ -80,7 +109,7 @@ def track(src, sg, fps=30):
     i1 = int(round(sg["t1"] * fps))
     raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(src), "-vf", f"fps={fps},select=between(n\\,{i0}\\,{i1 - 1})", "-vsync", "0", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"])
     F = np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3)
-    det = detect_panel if sg["kind"] == "panel" else detect_text
+    det = {"panel": detect_panel, "text": detect_text, "overlay": detect_overlay}[sg["kind"]]
     qs = [det(f, sg) for f in F]
     # board cut by the frame edge: rebuild the hidden side from a fully visible reference frame
     if sg["kind"] == "panel":
@@ -94,33 +123,41 @@ def track(src, sg, fps=30):
                     q[0], q[3] = q[1] - vT * s, q[2] - vB * s
     out = {}
     idx = [k for k, q in enumerate(qs) if q is not None]
+    rad = sg.get("smooth", 2)
     for k in idx:  # centred moving average over +-2 detected frames (no lag)
-        near = [qs[j] for j in range(k - 2, k + 3) if 0 <= j < len(qs) and qs[j] is not None]
+        near = [qs[j] for j in range(k - rad, k + rad + 1) if 0 <= j < len(qs) and qs[j] is not None]
         out[i0 + k] = np.mean(near, axis=0)
     return out
 
 
 def text_img(sg, size):
-    """Canonical image (RGBA) of the new text, filling `size` = (w, h)."""
+    """Canonical image (RGBA) of the new text, filling `size` = (w, h).
+    lines may be strings or [text, [r,g,b], rel_size]; "stroke" (relative to the font size) draws a dark outline."""
     W, H = size
-    lines = sg["lines"]
-    ink = tuple(sg.get("ink", [255, 255, 255]))
+    lines = []
+    for l in sg["lines"]:
+        l = l if isinstance(l, list) else [l]
+        lines.append([l[0], l[1] if len(l) > 1 else sg.get("ink", [255, 255, 255]), l[2] if len(l) > 2 else 1.0])
+    st_rel = sg.get("stroke", 0.0)
+    lead = sg.get("leading", 0.25)
     fs = H
     while True:
-        f = ImageFont.truetype(sg["font"], fs)
-        lh = [f.getbbox(l) for l in lines]
+        fonts = [ImageFont.truetype(sg["font"], max(4, int(fs * rel))) for _, _, rel in lines]
+        sws = [int(round(st_rel * f.size)) for f in fonts]
+        lh = [f.getbbox(t, stroke_width=sw) for (t, _, _), f, sw in zip(lines, fonts, sws)]
         tw = max(b[2] - b[0] for b in lh)
-        th = sum(b[3] - b[1] for b in lh) + 0.25 * fs * (len(lines) - 1)
+        th = sum(b[3] - b[1] for b in lh) + lead * fs * (len(lines) - 1)
         if tw <= W * sg.get("fill", 0.86) and th <= H * sg.get("fill", 0.86):
             break
         fs -= 2
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     y = (H - th) / 2
-    for l, b in zip(lines, lh):
+    for (text, ink, _), f, sw, b in zip(lines, fonts, sws, lh):
         x = (W - (b[2] - b[0])) / 2 if sg.get("align", "center") == "center" else (W - tw) / 2
-        d.text((x - b[0], y - b[1]), l, font=f, fill=ink + (255,))
-        y += b[3] - b[1] + 0.25 * fs
+        d.text((x - b[0], y - b[1]), text, font=f, fill=tuple(ink) + (255,),
+               stroke_width=sw, stroke_fill=tuple(sg.get("stroke_ink", [12, 12, 12])) + (255,))
+        y += b[3] - b[1] + lead * fs
     return np.asarray(img)
 
 
@@ -140,6 +177,34 @@ def apply(fr, sg, q):
             m = cv2.dilate(light.astype(np.uint8), K3, iterations=2) & inner
             fr[m > 0] = col.astype(np.uint8)
             fr[:] = np.where((cv2.dilate(m, K3, 2) > 0)[..., None], cv2.GaussianBlur(fr, (5, 5), 0), fr)
+    elif sg["kind"] == "overlay":
+        x0, y0 = q.min(0).astype(int)
+        x1, y1 = q.max(0).astype(int)
+        g = sg.get("grow", 3)
+        box = np.zeros((h, w), np.uint8)
+        box[max(0, y0 - 8):y1 + 9, max(0, x0 - 8):x1 + 9] = 1
+        m = (color_mask(fr, "overlay") & (box > 0)).astype(np.uint8)
+        dk = ((fr.max(2) < sg.get("dark", 100)) & (box > 0)).astype(np.uint8)  # the outline and its shadow
+        m = cv2.dilate(m, K3, iterations=g) | (cv2.dilate(m, K3, iterations=g + 4) & dk)
+        m = cv2.dilate(m, K3, iterations=1)
+        if sg.get("_plate") is not None:
+            pl = sg["_plate"]
+            # difference matte against the clean plate: catches thick letters and their outline whole
+            diff = (np.abs(fr.astype(np.int16) - pl.astype(np.int16)).max(2) > 30).astype(np.uint8)
+            near = cv2.dilate(m, K3, iterations=14) & box
+            m = cv2.dilate((diff & near) | m, K3, iterations=2)
+            mm = cv2.GaussianBlur(m.astype(np.float32), (5, 5), 0)[..., None]
+            fr[:] = (fr * (1 - mm) + pl * mm).astype(np.uint8)
+        else:
+            fr[:] = cv2.inpaint(fr, m, 5, cv2.INPAINT_TELEA)
+        # the new text keeps the old letter height and centre; it may be wider than the old text
+        if sg.get("fixed_box"):  # a block whose lines pop in one by one: draw the whole new block at its final size
+            x0, y0, x1, y1 = sg["fixed_box"]
+        cx, cy, bh = (x0 + x1) / 2, (y0 + y1) / 2, (y1 - y0) * sg.get("scale", 1.0)
+        bw = min(w - 2 * sg.get("margin", 24), max(x1 - x0, 1) * sg.get("max_widen", 1.7))
+        cx = min(max(cx, bw / 2 + 12), w - bw / 2 - 12)
+        q = np.float32([[cx - bw / 2, cy - bh / 2], [cx + bw / 2, cy - bh / 2], [cx + bw / 2, cy + bh / 2], [cx - bw / 2, cy + bh / 2]])
+        sg.setdefault("fill", 1.0)
     else:
         grown = cv2.dilate(poly, K3, iterations=10)
         m = color_mask(fr, sg.get("inpaint_color", sg["color"])) & (grown > 0)
@@ -167,6 +232,10 @@ def apply(fr, sg, q):
 def prepare(reel, cfg, src, fps=30):
     out = {}
     for sg in cfg.get("signs", []):
+        if sg.get("plate_t") is not None:  # a frame of the same (still) shot without the text
+            w, h = map(int, subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", str(src)]).decode().split(","))
+            raw = subprocess.check_output(["ffmpeg", "-v", "error", "-ss", str(sg["plate_t"]), "-i", str(src), "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"])
+            sg["_plate"] = np.frombuffer(raw, np.uint8).reshape(h, w, 3)
         out[sg["id"]] = {k: v.tolist() for k, v in track(src, sg, fps).items()}
         print(f"sign {sg['id']}: {len(out[sg['id']])} frames")
     (reel / "work" / "signs.json").write_text(json.dumps(out))

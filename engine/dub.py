@@ -174,15 +174,22 @@ def fit():
 def chunks(plan):
     """One or two words per caption, like the original."""
     out = []
+    CC = CFG.get("caption", {})
+    maxw = CC.get("max_words", 2)
     for p in plan:
         ws = p["words"]
         i = 0
         while i < len(ws):
-            take = 2 if i + 1 < len(ws) and len(ws[i][0]) + len(ws[i + 1][0]) <= 15 and not ws[i][0][-1] in ",.!?—:" else 1
+            take = 2 if maxw > 1 and i + 1 < len(ws) and len(ws[i][0]) + len(ws[i + 1][0]) <= 15 and not ws[i][0][-1] in ",.!?—:" else 1
             grp = ws[i:i + take]
             words = [g[0] for g in grp]
             if CFG.get("caption", {}).get("strip_punct"):
-                words = [re.sub(r"[.,!?:;…—]+$", "", w) for w in words]
+                words = [re.sub(r"^[«\"(]+|[.,!?:;…—»\")]+$", "", w) for w in words]
+            if CC.get("capitalize"):
+                words = [w[:1].upper() + w[1:] for w in words]
+            if not any(words):
+                i += take
+                continue
             out.append({"words": words, "t0": grp[0][1], "t1": grp[-1][2]})
             i += take
     for a, b in zip(out, out[1:]):  # hold each caption until the next one (short gaps only)
