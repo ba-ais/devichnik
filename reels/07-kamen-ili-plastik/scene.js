@@ -3,6 +3,10 @@
 // s5 flashlight through the beads (bubbles vs veins), s6 every bead is unique; s7+ real footage (post.py).
 import * as K from '/engine/lib3d.js';
 const { THREE, T, clamp, lerp, smooth, easeOut, easeInOut, easeBack, lineAt, lineEnd, rng } = K;
+// labels and timing marks can come from reel.json (other languages); Russian defaults
+const L = T.labels || {};
+const MK = T.marks || {};
+const mark = (name, line, off) => MK[name] ?? lineAt(line, off);
 
 // ------------------------------------------------------------ S1/S3/S6 brand studio
 const studio = K.makeStudio();
@@ -46,7 +50,7 @@ K.shadowAll(scale);
 scale.position.set(0, 0, -0.2);
 const ballStone = K.makeBead('amethyst', 0.17, 11), ballPlastic = K.makeBead('plastic', 0.17, 12);
 studio.add(ballStone, ballPlastic);
-const lblStone = K.labelSprite('КАМЕНЬ', { size: 0.26 }), lblPlastic = K.labelSprite('ПЛАСТИК', { size: 0.26, color: '#C9A8F0' });
+const lblStone = K.labelSprite(L.stone ?? 'КАМЕНЬ', { size: 0.26 }), lblPlastic = K.labelSprite(L.plastic ?? 'ПЛАСТИК', { size: 0.26, color: '#C9A8F0' });
 const dStone = K.textSprite('2,65 г/см³', { size: 0.2, color: '#F2C14E' }), dPlastic = K.textSprite('1,18 г/см³', { size: 0.2 });
 const x2 = K.textSprite('×2', { size: 0.6, color: '#F2C14E' });
 studio.add(lblStone, lblPlastic, dStone, dPlastic, x2);
@@ -124,9 +128,9 @@ function thermalBracelet(n = 14, R = 0.3) {
 }
 const tStone = thermalBracelet(), tPlastic = thermalBracelet(), tGlass = thermalBracelet();
 thermal.add(tStone, tPlastic, tGlass);
-const tlStone = K.labelSprite('КАМЕНЬ', { size: 0.26 }), tlPlastic = K.labelSprite('ПЛАСТИК', { size: 0.26 }), tlGlass = K.labelSprite('СТЕКЛО', { size: 0.26 });
+const tlStone = K.labelSprite(L.stone ?? 'КАМЕНЬ', { size: 0.26 }), tlPlastic = K.labelSprite(L.plastic ?? 'ПЛАСТИК', { size: 0.26 }), tlGlass = K.labelSprite(L.glass ?? 'СТЕКЛО', { size: 0.26 });
 const tq = K.iconSprite(K.ICON.question, 0.36);
-const t3 = ['КАМЕНЬ', 'ПЛАСТИК', 'СТЕКЛО'].map((x) => K.labelSprite(x, { size: 0.19 }));
+const t3 = [L.stone ?? 'КАМЕНЬ', L.plastic ?? 'ПЛАСТИК', L.glass ?? 'СТЕКЛО'].map((x) => K.labelSprite(x, { size: 0.19 }));
 thermal.add(...t3);
 thermal.add(tlStone, tlPlastic, tlGlass, tq);
 // HUD fixed to the camera: viewfinder corners, REC, colour scale
@@ -147,9 +151,9 @@ const hud = new THREE.Group(); K.camera.add(hud); thermal.add(K.camera);
     g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 3; g.strokeRect(w / 2 - 18, 20, 36, w - 40);
   }, 0.3);
   bar.position.set(0.3, 0.12, -1); hud.add(bar);
-  const hot = K.textSprite('ТЕПЛО', { size: 0.028, lw: 8 }), cold = K.textSprite('ХОЛОДНО', { size: 0.028, lw: 8 });
+  const hot = K.textSprite(L.warm ?? 'ТЕПЛО', { size: 0.028, lw: 8 }), cold = K.textSprite(L.cold ?? 'ХОЛОДНО', { size: 0.028, lw: 8 });
   hot.position.set(0.3, 0.29, -1); cold.position.set(0.3, -0.05, -1); hud.add(hot, cold);
-  const rec = K.textSprite('● ТЕПЛОВИЗОР', { size: 0.03, color: '#ff4a3a', lw: 8 }); rec.position.set(-0.2, 0.42, -1); hud.add(rec);
+  const rec = K.textSprite(L.thermal ?? '● ТЕПЛОВИЗОР', { size: 0.03, color: '#ff4a3a', lw: 8 }); rec.position.set(-0.2, 0.42, -1); hud.add(rec);
   hud.userData.rec = rec;
 }
 
@@ -199,8 +203,8 @@ const torch = new THREE.Group(); dark.add(torch);
   torch.userData.beam = beamM;
 }
 const torchLight = new THREE.PointLight(0xfff0d0, 0, 4, 1.5); dark.add(torchLight);
-const lblBub = K.labelSprite('ПУЗЫРЬКИ', { size: 0.2 }), lblVein = K.labelSprite('ПРОЖИЛКИ', { size: 0.2, color: '#C9A8F0' });
-const lblG2 = K.labelSprite('СТЕКЛО', { size: 0.18 }), lblS2 = K.labelSprite('КАМЕНЬ', { size: 0.18 });
+const lblBub = K.labelSprite(L.bubbles ?? 'ПУЗЫРЬКИ', { size: 0.2 }), lblVein = K.labelSprite(L.veins ?? 'ПРОЖИЛКИ', { size: 0.2, color: '#C9A8F0' });
+const lblG2 = K.labelSprite(L.glass ?? 'СТЕКЛО', { size: 0.18 }), lblS2 = K.labelSprite(L.stone ?? 'КАМЕНЬ', { size: 0.18 });
 dark.add(lblBub, lblVein, lblG2, lblS2);
 
 // ------------------------------------------------------------ timeline
@@ -225,7 +229,7 @@ function s1(t) {
     b.position.set(p.position.x, 0.42 + 0.045 + 0.03 * Math.sin(t * 1.6 + sd), p.position.z);
     b.rotation.set(0.12 + 0.04 * Math.sin(t + sd), t * 0.35 + sd, 0);
   }
-  const tq = lineAt(1, 2.25);
+  const tq = mark('question', 1, 2.25);
   qL.position.set(-0.36, 1.05, 0.42); qR.position.set(0.36, 1.05, -0.42);
   K.popSprite(qL, t, tq); K.popSprite(qR, t, tq + 0.12);
   const k = easeInOut(t / T.s2);
@@ -246,15 +250,15 @@ function thermalScene(t, mode) {
     const inK = easeOut((t - T.s2 - 0.15) / 0.8);
     tStone.position.set(lerp(-1.6, -0.62, inK), -0.08, 0.15); tStone.rotation.set(0.2, 0, Math.PI / 2 - 0.15);
     tPlastic.position.set(lerp(1.6, 0.62, inK), -0.08, 0.15); tPlastic.rotation.set(0.2, 0, Math.PI / 2 + 0.15);
-    const warm = smooth((t - lineAt(3, 2.55)) / 1.0);
+    const warm = smooth((t - mark('warm', 3, 2.55)) / 1.0);
     tStone.userData.set(0.27 + 0.04 * smooth((t - lineAt(3)) / 3));
     tPlastic.userData.set(lerp(0.27, 0.86, warm));
     tlStone.position.set(-0.55, 0.62, 0.3); tlPlastic.position.set(0.55, 0.62, 0.3);
-    K.popSprite(tlStone, t, lineAt(3, 0.05)); K.popSprite(tlPlastic, t, lineAt(3, 2.6));
+    K.popSprite(tlStone, t, lineAt(3, 0.05)); K.popSprite(tlPlastic, t, mark('warm', 3, 2.55) + 0.05);
     head.rotation.y = 0.1 * Math.sin(t * 0.7);
     const k = smooth((t - T.s2) / (T.s3 - T.s2));
     // push in on the stone side while it "stays cold", then swing to the plastic side
-    const side = smooth((t - lineAt(3, 2.3)) / 1.2);
+    const side = smooth((t - mark('warm', 3, 2.55) + 0.25) / 1.2);
     K.look(lerp(-0.45, 0.45, side), lerp(0.2, 0.05, k), lerp(6.0, 5.2, k), lerp(-0.2, 0.2, side), -0.25, 0, 42);
   } else {
     // three beads/bracelets in a row: stone cold, plastic warm, glass cold
@@ -280,7 +284,7 @@ function s3(t) {
   studioOnly([scale, ballStone, ballPlastic, lblStone, lblPlastic, dStone, dPlastic, x2]);
   const t0 = T.s3;
   // the beam tips toward the heavier stone at "Камень в два раза тяжелее"
-  const tip = easeBack((t - lineAt(4, 1.9)) / 0.9) * 0.2;
+  const tip = easeBack((t - mark('heavy', 4, 1.9)) / 0.9) * 0.2;
   const settle = 0.015 * Math.sin((t - t0) * 7) * Math.exp(-(t - t0) * 1.5);
   beam.rotation.z = tip + settle;
   for (const p of pans) p.hang.rotation.z = -beam.rotation.z;
@@ -297,8 +301,8 @@ function s3(t) {
   lblStone.position.set(pl.x + 0.3, pl.y + 0.78, pl.z + 0.4); lblPlastic.position.set(pr.x - 0.3, pr.y + 0.78, pr.z + 0.4);
   K.popSprite(lblStone, t, t0 + 0.6); K.popSprite(lblPlastic, t, t0 + 0.9);
   dStone.position.set(pl.x + 0.3, pl.y + 0.56, pl.z + 0.4); dPlastic.position.set(pr.x - 0.3, pr.y + 0.56, pr.z + 0.4);
-  K.popSprite(dStone, t, lineAt(4, 2.0)); K.popSprite(dPlastic, t, lineAt(4, 2.2));
-  x2.position.set(0, 2.75, 0.2); K.popSprite(x2, t, lineAt(4, 2.3));
+  K.popSprite(dStone, t, mark('heavy', 4, 1.9) + 0.1); K.popSprite(dPlastic, t, mark('heavy', 4, 1.9) + 0.3);
+  x2.position.set(0, 2.75, 0.2); K.popSprite(x2, t, mark('heavy', 4, 1.9) + 0.4);
   const k = smooth((t - t0) / (T.s4 - t0));
   K.orbit(lerp(0.25, -0.2, k), lerp(6.0, 5.4, k), lerp(1.9, 1.8, k), 0, 1.35, -0.2, 42);
   K.draw(studio, { strength: 0.25, threshold: 0.9 });
@@ -309,7 +313,7 @@ function s5(t) {
   const xs = [-0.78, 0.78];
   glassBead.position.set(xs[0], 1.0, 0); stoneBead.position.set(xs[1], 1.0, 0);
   glassBead.rotation.y = t * 0.25; stoneBead.rotation.y = 0.6 + t * 0.2;
-  const on = smooth((t - lineAt(6, 1.6)) / 0.15);                    // click
+  const on = smooth((t - mark('torch', 6, 1.6)) / 0.15);                    // click
   const move = easeInOut((t - lineAt(8, -0.35)) / 0.7);              // glass -> stone
   const tx = lerp(xs[0], xs[1], move);
   torch.position.set(tx, 1.0, -1.25);
@@ -336,12 +340,12 @@ function s5(t) {
 }
 
 function s6(t) {
-  const split = lineAt(9, 2.55);   // "Поэтому двух одинаковых…"
+  const split = mark('split', 9, 2.55);   // "Поэтому двух одинаковых…"
   if (t < split) {
     studioOnly([hero, print, sparkle]);
     hero.position.set(0, 1.05, 0); hero.rotation.set(0.3, t * 0.4, 0); hero.scale.setScalar(0.48);
     print.position.set(0.0, 2.05, 0.2);
-    const pk = smooth((t - lineAt(9, 0.9)) / 0.5);
+    const pk = smooth((t - mark('print', 9, 0.9)) / 0.5);
     print.material.opacity = pk; print.visible = pk > 0;
     print.scale.set(...print.userData.base.map((v) => v * 0.62 * lerp(0.7, 1, easeBack(pk))), 1);
     sparkle.userData.update(t, 1);

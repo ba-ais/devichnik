@@ -54,6 +54,14 @@ if cfg.get("footage"):  # 3D is rendered only up to the real-footage part
     tl["render_until"] = tl[cfg["footage"]["from"]]
 if cfg.get("render_size"):
     tl["render_size"] = cfg["render_size"]
+if cfg.get("marks"):  # named moments = start of a word: {"name": [line_no, "word prefix", offset]}
+    tl["marks"] = {}
+    for name, (ln, pref, *off) in cfg["marks"].items():
+        meta = json.loads((reel / "vo" / f"t{ln}.json").read_text())
+        w = next((w for w in meta["words"] if w[0].lower().strip("«»\"—,.:;!?").startswith(pref.lower())), None)
+        if w is None:
+            sys.exit(f"mark {name}: no word '{pref}' in line {ln}")
+        tl["marks"][name] = round(starts[ln - 1] + w[1] + (off[0] if off else 0), 3)
 if cfg.get("labels"):  # on-screen 3D labels, so one scene.js can serve several languages
     tl["labels"] = cfg["labels"]
 out.write_text(json.dumps(tl, indent=1))

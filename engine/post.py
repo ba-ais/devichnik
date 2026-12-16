@@ -38,14 +38,14 @@ CUTS = [TL[k] for k in SCENES if TL[k] > 0]
 
 
 def at(expr):
-    """'s5', 's5+0.95', 'card', 1.25  ->  seconds"""
+    """'s5', 's5+0.95', 'card', 1.25, 'snap' (a mark from reel.json "marks")  ->  seconds"""
     if isinstance(expr, (int, float)):
         return float(expr)
     for op in ("+", "-"):
         if op in expr[1:]:
             a, b = expr.split(op, 1)
-            return TL[a] + (float(b) if op == "+" else -float(b))
-    return TL[expr]
+            return at(a) + (float(b) if op == "+" else -float(b))
+    return TL[expr] if expr in TL else TL["marks"][expr]
 
 
 LINES = [(f"t{i + 1}.wav", TL["lines"][i], l["text"]) for i, l in enumerate(CFG["lines"])]
@@ -527,6 +527,50 @@ if "sparkles" in SFX:  # e.g. stars eaten one by one
     sp = SFX["sparkles"]
     for i in range(sp["count"]):
         put(sfx, sparkle(), at(sp["from"]) + i * sp["step"], 0.10)
+def tick(f=2600):
+    """hard little click: a stone bead hitting tile"""
+    n = int(0.06 * SR)
+    t = np.arange(n) / SR
+    return (np.sin(2 * np.pi * f * t) * 0.6 + rng.standard_normal(n) * 0.4) * np.exp(-t * 90)
+
+
+def snap():
+    """elastic cord snapping: noise crack + falling twang"""
+    n = int(0.35 * SR)
+    t = np.arange(n) / SR
+    crack = rng.standard_normal(n) * np.exp(-t * 60)
+    tw = np.sin(2 * np.pi * np.cumsum(220 * np.exp(-t * 6) + 90) / SR) * np.exp(-t * 9)
+    return crack * 0.7 + tw * 0.6
+
+
+def drip():
+    n = int(0.18 * SR)
+    t = np.arange(n) / SR
+    return np.sin(2 * np.pi * np.cumsum(700 + 1400 * t / 0.18) / SR) * np.exp(-t * 30)
+
+
+def water(dur):
+    """shower hiss"""
+    n = int(dur * SR)
+    x = rng.standard_normal(n)
+    x = np.convolve(x, np.ones(6) / 6, mode="same")
+    e = np.ones(n)
+    k = int(0.3 * SR)
+    e[:k] = np.linspace(0, 1, k)
+    e[-k:] = np.linspace(1, 0, k)
+    return x * e
+
+
+for t_ in SFX.get("ticks", []):  # beads bouncing: {"from": expr, "count": n, "step": s}
+    R_ = np.random.default_rng(7)
+    for i in range(t_["count"]):
+        put(sfx, tick(2000 + R_.random() * 1800), at(t_["from"]) + i * t_["step"] * (0.6 + 0.8 * R_.random()), 0.16 * (1 - 0.5 * i / t_["count"]))
+for e_ in SFX.get("events", []):  # [kind, expr, volume]
+    kind, ex, vol = e_
+    put(sfx, {"pop": pop, "snap": snap, "drip": drip, "sparkle": sparkle, "whoosh": whoosh, "tick": tick}[kind](), at(ex), vol)
+if "water" in SFX:  # [from, to, volume]
+    a_, b_, v_ = SFX["water"]
+    put(sfx, water(at(b_) - at(a_)), at(a_), v_)
 if "shimmer" in SFX:  # magical reveal
     put(sfx, shimmer(), at(SFX["shimmer"]), 0.35)
 put(sfx, pop(), CARD + 0.1, 0.30)
