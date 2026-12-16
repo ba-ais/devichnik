@@ -131,11 +131,16 @@ def sticker(lines):
 
 def sticker_melek(lines):
     """Melek Tash: deep-green card, thin gold frame, Lora caps in cream + gold, no tilt."""
-    fonts = [ImageFont.truetype(LORA, 70), ImageFont.truetype(LORA, 92)]
+    sizes = [70] + [92] * (len(lines) - 1)   # first line small, the rest big; any number of lines
     pad_x, pad_y, gap = 60, 38, 10
-    boxes = [f.getbbox(t) for (t, _), f in zip(lines, fonts)]
-    tw = max(b[2] - b[0] for b in boxes)
-    th = sum(b[3] - b[1] for b in boxes) + gap
+    while True:   # shrink until the card fits the frame width
+        fonts = [ImageFont.truetype(LORA, z) for z in sizes]
+        boxes = [f.getbbox(t) for (t, _), f in zip(lines, fonts)]
+        tw = max(b[2] - b[0] for b in boxes)
+        if tw <= 860 or sizes[-1] < 40:
+            break
+        sizes = [int(z * 0.93) for z in sizes]
+    th = sum(b[3] - b[1] for b in boxes) + gap * (len(lines) - 1)
     bw, bh = tw + 2 * pad_x, th + 2 * pad_y
     m = 40
     img = Image.new("RGBA", (bw + 2 * m, bh + 2 * m), (0, 0, 0, 0))
