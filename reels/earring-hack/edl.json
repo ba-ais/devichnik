@@ -1,0 +1,617 @@
+{
+ "total": 43.29,
+ "vo": [
+  {
+   "id": "A",
+   "start": 0.0,
+   "tempo": 1.0,
+   "dur": 2.43
+  },
+  {
+   "id": "B",
+   "start": 2.67,
+   "tempo": 1.0,
+   "dur": 2.35
+  },
+  {
+   "id": "C",
+   "start": 5.19,
+   "tempo": 1.0,
+   "dur": 2.63
+  },
+  {
+   "id": "D",
+   "start": 7.92,
+   "tempo": 1.0,
+   "dur": 6.79
+  },
+  {
+   "id": "E",
+   "start": 15.0,
+   "tempo": 1.0,
+   "dur": 3.44
+  },
+  {
+   "id": "F",
+   "start": 18.93,
+   "tempo": 1.0,
+   "dur": 6.03
+  },
+  {
+   "id": "G",
+   "start": 25.33,
+   "tempo": 1.0,
+   "dur": 4.99
+  },
+  {
+   "id": "H",
+   "start": 30.45,
+   "tempo": 1.039,
+   "dur": 4.15
+  },
+  {
+   "id": "I",
+   "start": 34.7,
+   "tempo": 1.06,
+   "dur": 3.321
+  },
+  {
+   "id": "J",
+   "start": 38.121,
+   "tempo": 1.06,
+   "dur": 3.566
+  }
+ ],
+ "subs": [
+  {
+   "text": "Сөйкөң",
+   "start": 0.0,
+   "end": 0.52
+  },
+  {
+   "text": "түшүп кетип",
+   "start": 0.52,
+   "end": 1.44
+  },
+  {
+   "text": "таппай жатсаң",
+   "start": 1.44,
+   "end": 2.67
+  },
+  {
+   "text": "Фонарикти күйгүзүп",
+   "start": 2.67,
+   "end": 4.03
+  },
+  {
+   "text": "полго",
+   "start": 4.03,
+   "end": 4.39
+  },
+  {
+   "text": "жаткырып кой",
+   "start": 4.39,
+   "end": 5.19
+  },
+  {
+   "text": "Анан жарыгын",
+   "start": 5.19,
+   "end": 6.23
+  },
+  {
+   "text": "бөлмө боюнча",
+   "start": 6.23,
+   "end": 7.11
+  },
+  {
+   "text": "айлантып чык",
+   "start": 7.11,
+   "end": 7.92
+  },
+  {
+   "text": "Жарык сөйкөгө",
+   "start": 7.92,
+   "end": 8.8
+  },
+  {
+   "text": "тийгенде",
+   "start": 8.8,
+   "end": 9.6
+  },
+  {
+   "text": "дал ошол жерден",
+   "start": 9.6,
+   "end": 10.64
+  },
+  {
+   "text": "узун көлөкө",
+   "start": 10.64,
+   "end": 11.387
+  },
+  {
+   "text": "чыгат",
+   "start": 11.387,
+   "end": 12.08
+  },
+  {
+   "text": "ошентип",
+   "start": 12.08,
+   "end": 12.68
+  },
+  {
+   "text": "кайда экенин",
+   "start": 12.68,
+   "end": 13.44
+  },
+  {
+   "text": "так көрөсүң",
+   "start": 13.44,
+   "end": 15.0
+  },
+  {
+   "text": "Бирок шагылга",
+   "start": 15.0,
+   "end": 15.88
+  },
+  {
+   "text": "түшүп кетсе",
+   "start": 15.88,
+   "end": 16.84
+  },
+  {
+   "text": "табуу",
+   "start": 16.84,
+   "end": 17.24
+  },
+  {
+   "text": "дээрлик мүмкүн эмес",
+   "start": 17.24,
+   "end": 18.93
+  },
+  {
+   "text": "Анын ордуна",
+   "start": 18.93,
+   "end": 19.89
+  },
+  {
+   "text": "калган сөйкөнү",
+   "start": 19.89,
+   "end": 20.77
+  },
+  {
+   "text": "карап",
+   "start": 20.77,
+   "end": 21.33
+  },
+  {
+   "text": "эсиңе сактап ал",
+   "start": 21.33,
+   "end": 22.85
+  },
+  {
+   "text": "формасын",
+   "start": 22.85,
+   "end": 23.73
+  },
+  {
+   "text": "өлчөмүн",
+   "start": 23.73,
+   "end": 24.61
+  },
+  {
+   "text": "түсүн",
+   "start": 24.61,
+   "end": 25.33
+  },
+  {
+   "text": "Анан",
+   "start": 25.33,
+   "end": 25.73
+  },
+  {
+   "text": "шагылды",
+   "start": 25.73,
+   "end": 26.29
+  },
+  {
+   "text": "кайра карап чык",
+   "start": 26.29,
+   "end": 27.73
+  },
+  {
+   "text": "эми",
+   "start": 27.73,
+   "end": 28.05
+  },
+  {
+   "text": "мээң",
+   "start": 28.05,
+   "end": 28.557
+  },
+  {
+   "text": "кандай оюмду",
+   "start": 28.557,
+   "end": 29.33
+  },
+  {
+   "text": "издешти",
+   "start": 29.33,
+   "end": 29.89
+  },
+  {
+   "text": "так билет",
+   "start": 29.89,
+   "end": 30.45
+  },
+  {
+   "text": "Ошентип",
+   "start": 30.45,
+   "end": 31.104
+  },
+  {
+   "text": "жоголгон сөйкө",
+   "start": 31.104,
+   "end": 31.99
+  },
+  {
+   "text": "таштардын арасынан",
+   "start": 31.99,
+   "end": 33.222
+  },
+  {
+   "text": "көзгө урунат",
+   "start": 33.222,
+   "end": 34.7
+  },
+  {
+   "text": "Айтмакчы",
+   "start": 34.7,
+   "end": 35.656
+  },
+  {
+   "text": "табигый таштын да",
+   "start": 35.656,
+   "end": 36.738
+  },
+  {
+   "text": "ар биринин",
+   "start": 36.738,
+   "end": 37.417
+  },
+  {
+   "text": "өз оюму бар",
+   "start": 37.417,
+   "end": 38.121
+  },
+  {
+   "text": "Өз ташыңды",
+   "start": 38.121,
+   "end": 38.8
+  },
+  {
+   "text": "тапкың келсе",
+   "start": 38.8,
+   "end": 39.706
+  },
+  {
+   "text": "профилге кир",
+   "start": 39.706,
+   "end": 40.612
+  },
+  {
+   "text": "же директке жаз",
+   "start": 40.612,
+   "end": 43.29
+  }
+ ],
+ "shots": [
+  {
+   "n": 1,
+   "ref": [
+    0.0,
+    0.43
+   ],
+   "shot": "ECU ear from behind-side: her fingers fiddle with a small gold earring with a dark-blue stone; it slips out",
+   "fx": "",
+   "start": 0.0,
+   "end": 0.43
+  },
+  {
+   "n": 2,
+   "ref": [
+    0.43,
+    0.97
+   ],
+   "shot": "low angle by the dresser: the earring falls past the edge of the dresser in slow motion",
+   "fx": "",
+   "start": 0.43,
+   "end": 0.97
+  },
+  {
+   "n": 3,
+   "ref": [
+    0.97,
+    1.45
+   ],
+   "shot": "floor level, grey carpet: earring bounces and vanishes in the pile, her slipper in frame",
+   "fx": "",
+   "start": 0.97,
+   "end": 1.45
+  },
+  {
+   "n": 4,
+   "ref": [
+    1.45,
+    3.03
+   ],
+   "shot": "low wide: she drops to her knees, then on all fours, searching the carpet, camera slowly pulls back",
+   "fx": "",
+   "start": 1.45,
+   "end": 2.99
+  },
+  {
+   "n": 5,
+   "ref": [
+    3.03,
+    4.03
+   ],
+   "shot": "MCU hands by the window: she clicks on a black flashlight, beam flares",
+   "fx": "lens flare",
+   "start": 2.99,
+   "end": 3.87
+  },
+  {
+   "n": 6,
+   "ref": [
+    4.03,
+    5.53
+   ],
+   "shot": "floor level: her hand lays the flashlight flat on the carpet, beam grazing the floor",
+   "fx": "",
+   "start": 3.87,
+   "end": 5.19
+  },
+  {
+   "n": 7,
+   "ref": [
+    5.53,
+    5.8
+   ],
+   "shot": "CU: hand grips the lying flashlight",
+   "fx": "",
+   "start": 5.19,
+   "end": 5.53
+  },
+  {
+   "n": 8,
+   "ref": [
+    5.8,
+    7.03
+   ],
+   "shot": "side wide: she slowly sweeps the low beam across the room, flashlight still touching the floor",
+   "fx": "",
+   "start": 5.53,
+   "end": 7.1
+  },
+  {
+   "n": 9,
+   "ref": [
+    7.03,
+    8.03
+   ],
+   "shot": "another side angle near the door: continues the sweep, face low to the floor",
+   "fx": "",
+   "start": 7.1,
+   "end": 8.27
+  },
+  {
+   "n": 10,
+   "ref": [
+    8.03,
+    8.6
+   ],
+   "shot": "MCU over her shoulder: beam reaching under the dresser",
+   "fx": "",
+   "start": 8.27,
+   "end": 8.82
+  },
+  {
+   "n": 11,
+   "ref": [
+    8.6,
+    9.33
+   ],
+   "shot": "floor macro: beam passes over a tiny dot; a glowing green ring pops on the earring",
+   "fx": "green glow ring (overlay)",
+   "start": 8.82,
+   "end": 9.52
+  },
+  {
+   "n": 12,
+   "ref": [
+    9.33,
+    10.03
+   ],
+   "shot": "macro push-in: earring on carpet, shadow starts to stretch",
+   "fx": "",
+   "start": 9.52,
+   "end": 10.2
+  },
+  {
+   "n": 13,
+   "ref": [
+    10.03,
+    13.0
+   ],
+   "shot": "macro, very low angle: long dark shadow stretches from the earring; slow pull back",
+   "fx": "green double arrow along the shadow (overlay)",
+   "start": 10.2,
+   "end": 13.07
+  },
+  {
+   "n": 14,
+   "ref": [
+    13.0,
+    14.37
+   ],
+   "shot": "her index finger follows the shadow to the earring",
+   "fx": "",
+   "start": 13.07,
+   "end": 14.39
+  },
+  {
+   "n": 15,
+   "ref": [
+    14.37,
+    15.03
+   ],
+   "shot": "she picks it up, macro of earring between fingertips",
+   "fx": "",
+   "start": 14.39,
+   "end": 15.03
+  },
+  {
+   "n": 16,
+   "ref": [
+    15.03,
+    16.0
+   ],
+   "shot": "NIGHT outdoors, dusk blue light: CU neck/ear, the earring slips and falls",
+   "fx": "hard cut, color shift to night blue",
+   "start": 15.03,
+   "end": 16.0
+  },
+  {
+   "n": 17,
+   "ref": [
+    16.0,
+    16.93
+   ],
+   "shot": "top-down: earring lands in dark gravel, a green dot marks it then fades — lost",
+   "fx": "green dot (overlay) fades",
+   "start": 16.0,
+   "end": 16.93
+  },
+  {
+   "n": 18,
+   "ref": [
+    16.93,
+    18.0
+   ],
+   "shot": "she crouches with flashlight over gravel; beam makes hundreds of messy shadows",
+   "fx": "",
+   "start": 16.93,
+   "end": 18.0
+  },
+  {
+   "n": 19,
+   "ref": [
+    18.0,
+    19.03
+   ],
+   "shot": "wide: crouching on the gravel road she throws her hands up, frustrated face",
+   "fx": "",
+   "start": 18.0,
+   "end": 19.03
+  },
+  {
+   "n": 20,
+   "ref": [
+    19.03,
+    21.23
+   ],
+   "shot": "CU face: she takes off the OTHER earring and holds it before her eyes; push-in to ECU. Her wrist with the MELEK TASH natural-stone bracelet is clearly in frame next to her face",
+   "fx": "PRODUCT 1",
+   "start": 19.03,
+   "end": 21.23
+  },
+  {
+   "n": 21,
+   "ref": [
+    21.23,
+    25.37
+   ],
+   "shot": "MCU: thought cloud above her head; inside it the earring is drawn: circle -> rings -> size marks -> colored in",
+   "fx": "thought cloud + red line drawing, labels '7 мм', '12 мм' (overlay)",
+   "start": 21.23,
+   "end": 25.37
+  },
+  {
+   "n": 22,
+   "ref": [
+    25.37,
+    26.33
+   ],
+   "shot": "back view: she kneels over the gravel again",
+   "fx": "",
+   "start": 25.37,
+   "end": 26.25
+  },
+  {
+   "n": 23,
+   "ref": [
+    26.33,
+    30.0
+   ],
+   "shot": "POV: her hand (bracelet on wrist) holds the earring in the lower right; gravel ahead, red highlights flicker over wrong stones then fade",
+   "fx": "red chip highlights + green outline on held earring (overlay)",
+   "start": 26.25,
+   "end": 29.62
+  },
+  {
+   "n": 24,
+   "ref": [
+    30.0,
+    30.47
+   ],
+   "shot": "POV gravel: one small green dot appears",
+   "fx": "green dot (overlay)",
+   "start": 29.62,
+   "end": 30.05
+  },
+  {
+   "n": 25,
+   "ref": [
+    30.47,
+    31.7
+   ],
+   "shot": "macro push-in: the earring among the stones, fingers pick it up",
+   "fx": "",
+   "start": 30.05,
+   "end": 31.41
+  },
+  {
+   "n": 26,
+   "ref": [
+    31.7,
+    34.45
+   ],
+   "shot": "MCU at chest: both hands hold the pair of earrings; bracelet on wrist visible",
+   "fx": "",
+   "start": 31.41,
+   "end": 34.7
+  },
+  {
+   "n": 27,
+   "ref": [
+    34.45,
+    37.5
+   ],
+   "shot": "NEW (ad): she lifts her wrist, macro slow orbit over the bracelet's natural stones, each stone briefly outlined in green one after another",
+   "fx": "PRODUCT 2: green outline per stone (overlay, same style as the hack)",
+   "start": 34.7,
+   "end": 38.12
+  },
+  {
+   "n": 28,
+   "ref": [
+    37.5,
+    40.5
+   ],
+   "shot": "NEW: brand end card MELEK TASH — bracelet photo on deep green, gold serif title, CTA",
+   "fx": "end card (code)",
+   "start": 38.12,
+   "end": 43.29
+  }
+ ]
+}
