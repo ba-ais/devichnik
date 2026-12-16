@@ -399,7 +399,7 @@ function s2(t) {
   mineDust.userData.update(t, 1);
   crackShaft.material.opacity = 0.09 * (0.8 + 0.2 * Math.sin(t * 0.9));
   veinGlow.material.opacity = 0.18 * (0.8 + 0.2 * Math.sin(t * 1.4));
-  lblPeg.position.set(0.1, 1.95, -2.2); K.popSprite(lblPeg, t, tp, tm - 0.2);
+  lblPeg.position.set(0.55, 1.9, -2.2); K.popSprite(lblPeg, t, tp, tm - 0.2);
   lblMica.position.set(-0.85, 1.7, -3.1); K.popSprite(lblMica, t, tm, tf + 0.9);
   lblFeld.position.set(0.6, 1.15, -4.0); K.popSprite(lblFeld, t, tf, tf + 0.9);
   lblRose.position.set(0.55, 1.95, -5.6); K.popSprite(lblRose, t, tf + 1.0);
