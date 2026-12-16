@@ -9,6 +9,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 export { THREE, RoundedBoxGeometry, mergeGeometries };
 export const T = window.TIMELINE;
@@ -248,8 +250,30 @@ const rt = new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloat
 export const composer = new EffectComposer(renderer, rt);
 export const renderPass = new RenderPass(new THREE.Scene(), camera);
 export const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.3, 0.5, 0.9);
+// optional depth of field + film grade (off unless draw() asks for them)
+export const bokeh = new BokehPass(new THREE.Scene(), camera, { focus: 3, aperture: 0.002, maxblur: 0.008 });
+bokeh.enabled = false;
+export const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, vig: { value: 0.35 }, warm: { value: 0.04 }, lift: { value: 0.0 }, ca: { value: 0.0012 }, aspect: { value: W / H } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float vig, warm, lift, ca, aspect; varying vec2 vUv;
+    void main(){
+      vec2 d = vUv - 0.5;
+      vec3 c;
+      c.r = texture2D(tDiffuse, vUv + d * ca).r; c.g = texture2D(tDiffuse, vUv).g; c.b = texture2D(tDiffuse, vUv - d * ca).b;
+      float a = texture2D(tDiffuse, vUv).a;
+      c += lift * vec3(0.06, 0.03, 0.05);
+      c *= vec3(1.0 + warm, 1.0, 1.0 - warm);
+      float r = length(vec2(d.x * aspect, d.y) * 1.6);
+      c *= mix(1.0, smoothstep(1.25, 0.25, r), vig);
+      gl_FragColor = vec4(c, a);
+    }`,
+});
+grade.enabled = false;
 composer.addPass(renderPass);
+composer.addPass(bokeh);
 composer.addPass(bloom);
+composer.addPass(grade);
 composer.addPass(new OutputPass());
 export function look(px, py, pz, tx, ty, tz, fov = 42) {
   camera.position.set(px, py, pz); camera.lookAt(tx, ty, tz);
@@ -257,8 +281,13 @@ export function look(px, py, pz, tx, ty, tz, fov = 42) {
 }
 /** orbit: angle a (rad) around target, radius r, height y */
 export function orbit(a, r, y, tx, ty, tz, fov = 42) { look(tx + Math.sin(a) * r, y, tz + Math.cos(a) * r, tx, ty, tz, fov); }
-export function draw(scene, { strength = 0.3, threshold = 0.9, radius = 0.5 } = {}) {
+/** dof: {focus (m from camera), aperture, maxblur};  film: {vig, warm, lift, ca} */
+export function draw(scene, { strength = 0.3, threshold = 0.9, radius = 0.5, dof = null, film = null } = {}) {
   bloom.strength = strength; bloom.threshold = threshold; bloom.radius = radius;
+  bokeh.enabled = !!dof;
+  if (dof) { bokeh.scene = scene; const u = bokeh.uniforms; u.focus.value = dof.focus; u.aperture.value = dof.aperture ?? 0.002; u.maxblur.value = dof.maxblur ?? 0.008; u.nearClip.value = camera.near; u.farClip.value = camera.far; u.aspect.value = W / H; }
+  grade.enabled = !!film;
+  if (film) for (const k of ['vig', 'warm', 'lift', 'ca']) if (film[k] !== undefined) grade.uniforms[k].value = film[k];
   camera.updateMatrixWorld();
   renderPass.scene = scene;
   composer.render();
