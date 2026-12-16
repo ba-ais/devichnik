@@ -405,8 +405,8 @@ function s3(t) {
   lblFib.visible = lblPar.visible = lblBand.visible = false;
   lblCrack.position.set(0, 1.0, 1.25); K.popSprite(lblCrack, t, tc, tq - 0.1);
   lblQ.position.set(-0.2, 1.0, 1.25); K.popSprite(lblQ, t, tq, tb - 0.1);
-  lblBlue.position.set(0.1, 1.0, 1.25); K.popSprite(lblBlue, t, tb, ti - 0.2);
-  lblFe.position.set(0.0, 1.0, 1.25); K.popSprite(lblFe, t, ti, T.s4);
+  lblBlue.position.set(0.1, 0.8, 1.25); K.popSprite(lblBlue, t, tb, ti - 0.2);
+  lblFe.position.set(0.3, 0.72, 1.25); K.popSprite(lblFe, t, ti, T.s4);
   fibCommon(t);
   const k = smooth((t - T.s3) / (T.s4 - T.s3));
   K.look(lerp(-1.6, 1.4, k), lerp(0.6, 0.3, k), lerp(4.6, 4.2, k), 0, 0, 0, 44);
@@ -440,7 +440,7 @@ function s4cat(t, tcut, tcat) {
   cab.position.set(0, 0.5 + 0.005, 0); cab.rotation.y = 0.25 * Math.sin(t * 0.8);
   // light moves left-right above: the eye "looks around"
   CH.uLP.value.set(0.6 * Math.sin((t - tcut) * 1.6), 2.4, -0.45);
-  lblCat.position.set(0, 0.92, 0); K.popSprite(lblCat, t, tcat);
+  lblCat.position.set(0, 0.84, 0); K.popSprite(lblCat, t, tcat);
   placeLoose(t); ambient(t);
   const kin = smooth((t - tcut) / 0.4), k = smooth((t - tcut) / (T.s5 - tcut));
   K.look(0, lerp(1.35, 1.2, k), lerp(1.4, 1.2, k), 0, 0.58, 0, 40);
