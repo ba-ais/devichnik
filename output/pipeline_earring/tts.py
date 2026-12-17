@@ -1,7 +1,7 @@
 import json,sys,base64,subprocess,requests,numpy as np
 S='/tmp/claude-0/s/591033754833/scratchpad/v4'
 units=json.load(open(f'{S}/work/script.json'))
-VOICE='Bh9UAT9q8DXHyT4conoC'
+VOICE='biokABXKofsvZPlKbROC'
 only=set(map(int,sys.argv[1:])) if len(sys.argv)>1 else None
 def span(p):
   x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-f','s16le','-ac','1','-ar','16000','-'],capture_output=True).stdout,np.int16).astype(float)
