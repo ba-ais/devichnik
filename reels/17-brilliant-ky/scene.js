@@ -147,7 +147,7 @@ const cluster = new THREE.Group(); { const R = rng(185); for (let i = 0; i < 26;
 const arrows = []; for (let i = 0; i < 6; i++) { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.0, 16), K.basic(0xffffff)); c.position.y = -0.5; g.add(c); const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.6, 12), K.basic(0xffffff)); sh.position.y = 0.6; g.add(sh); earthS.add(g); arrows.push(g); }
 const ARD = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0.7, 0.7, 0], [-0.7, -0.7, 0]];
 const heatGlow = glow(0xff5a20, 9, 0); heatGlow.position.set(1.5, -35, 2.0); earthS.add(heatGlow);
-const lblPress = K.labelSprite('ЗОР БАСЫМ', { size: 1.0 }), lblHeat = K.labelSprite('ЫСЫК', { size: 1.0, color: '#ffb080' }), lblBil = K.labelSprite('МИЛЛИАРД ЖЫЛ', { size: 1.0, color: '#ffd76a' });
+const lblPress = K.labelSprite('ЗОР БАСЫМ', { size: 0.6 }), lblHeat = K.labelSprite('ЫСЫК', { size: 0.6, color: '#ffb080' }), lblBil = K.labelSprite('МИЛЛИАРД ЖЫЛ', { size: 0.6, color: '#ffd76a' });
 earthS.add(lblPress, lblHeat, lblBil);
 const crystals = []; { const R = rng(187); for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(roughGeo(0.5, 300 + i), K.phys(0xdff0ff, { transmission: 0.6, roughness: 0.2, flatShading: true, emissive: new THREE.Color(0x4a7ab0), emissiveIntensity: 0.6, ior: 2.42 })); m.position.set(-2 + R() * 7, -33 - R() * 5, 1.2 + R() * 2); m.userData = { d: R() * 1.2, r: R() * 6 }; earthS.add(m); crystals.push(m); } }
 // kimberlite pipe: carrot-shaped glowing channel on the cut face
@@ -224,7 +224,7 @@ const musKey = new THREE.SpotLight(0xfff2e8, 22, 6, 0.4, 0.6, 1.5); musKey.posit
 mus.add(new THREE.HemisphereLight(0xffe8f0, 0x200810, 0.4));
 const musBokeh = bokehField(mus, { n: 36, colors: [0xffd0e0, 0xf2c97a, 0xffffff], center: [0, 0.8, -3], box: [5, 2, 1], size: [0.12, 0.4], seed: 199 });
 const musGl = glints(mus, 6);
-const lblCull = K.labelSprite('КУЛЛИНАН', { size: 0.036 }), lblCt = K.labelSprite('3106 КАРАТ ≈ 621 Г', { size: 0.026, color: '#ffd76a' }), lbl1ct = K.textSprite('1 КАРАТ', { size: 0.014 }), lblSc = K.labelSprite('ПАДЫШАНЫН ТАЯГЫ', { size: 0.08, color: '#ffd76a' });
+const lblCull = K.labelSprite('КУЛЛИНАН', { size: 0.036 }), lblCt = K.labelSprite('3106 КАРАТ ≈ 621 Г', { size: 0.026, color: '#ffd76a' }), lbl1ct = K.textSprite('1 КАРАТ', { size: 0.014 }), lblSc = K.labelSprite('ПАДЫШАНЫН ТАЯГЫ', { size: 0.065, color: '#ffd76a' });
 mus.add(lblCull, lblCt, lbl1ct, lblSc);
 
 // ============================================================ timeline
@@ -296,12 +296,12 @@ function s2(t) {
   const sq = 1 - 0.25 * kp - 0.05 * Math.sin(t * 6) * kp; cluster.scale.setScalar(sq); cluster.rotation.y = t * 0.5;
   const kh = smooth((t - th) / 0.6); heatGlow.material.opacity = 0.7 * kh;
   cluster.children.forEach((a) => a.material.emissive.setHex(0x000000).lerp(new THREE.Color(0xff5a10), 0.6 * kh));
-  lblPress.position.set(1.5, -31.6, 2.5); K.popSprite(lblPress, t, tp + 0.1, th);
-  lblHeat.position.set(1.5, -31.6, 2.5); K.popSprite(lblHeat, t, th, tb - 0.1);
+  lblPress.position.set(1.0, -32.4, 2.5); K.popSprite(lblPress, t, tp + 0.1, th);
+  lblHeat.position.set(1.0, -32.4, 2.5); K.popSprite(lblHeat, t, th, tb - 0.1);
   const kb = t - tb;
   crystals.forEach((m) => { K.popObj(m, t, tb + m.userData.d, 1e9, 1); m.rotation.set(t * 0.4 + m.userData.r, t * 0.6, 0); });
   cluster.visible = kb < 0.5;
-  lblBil.position.set(1.5, -31.6, 2.5); K.popSprite(lblBil, t, tb + 0.2);
+  lblBil.position.set(1.0, -32.4, 2.5); K.popSprite(lblBil, t, tb + 0.2);
   // camera: from the surface straight down the cut face
   const k = easeInOut((t - T.s2) / (tp - T.s2 + 0.3));
   const y = lerp(3, -35, k);
@@ -398,7 +398,7 @@ function s6(t) {
   lblCull.position.set(0, 0.24, 0); K.popSprite(lblCull, t, tcu, sw);
   lblCt.position.set(0, 0.19, 0.05); K.popSprite(lblCt, t, tca, sw);
   lbl1ct.position.set(0.11, 0.022, 0.1); K.popSprite(lbl1ct, t, tca + 0.6, sw);
-  lblSc.position.set(0, 0.96, 0); K.popSprite(lblSc, t, tcr + 0.4);
+  lblSc.position.set(0.05, 0.9, 0); K.popSprite(lblSc, t, tcr + 0.4);
   let cam, tgt;
   if (!scp) { const k = easeInOut((t - T.s6) / (sw - T.s6)); cam = new THREE.Vector3(lerp(0.1, 0.2, k), lerp(0.25, 0.3, k), lerp(0.8, 0.7, k)); tgt = new THREE.Vector3(0.03, 0.1, 0); }
   else { const k = easeOut((t - sw) / 2.5); cam = new THREE.Vector3(lerp(0.5, 0.25, k), lerp(0.75, 0.68, k), lerp(1.6, 1.3, k)); tgt = new THREE.Vector3(0, 0.62, 0); }
