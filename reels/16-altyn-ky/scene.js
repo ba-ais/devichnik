@@ -519,7 +519,7 @@ function s3(t) {
     m.spot.position.copy(m.hit).applyAxisAngle(new THREE.Vector3(0, 1, 0), oldE.rotation.y).multiplyScalar(1.01); m.flash.position.copy(m.spot.position);
   });
   lblYoung.position.set(0, 1.12, 0.3); K.popSprite(lblYoung, t, ty, sw);
-  lblCore.position.set(0, -0.55, 0.3); K.popSprite(lblCore, t, tco + 0.2, sw);
+  lblCore.position.set(0, 0.5, 0.3); K.popSprite(lblCore, t, tco + 0.2, sw);
   lblMet.position.set(0, 1.18, 0.3); K.popSprite(lblMet, t, tm);
   let cam, tgt = new THREE.Vector3(0, 0.05, 0);
   if (!phase2) { const k = easeInOut((t - T.s3) / (sw - T.s3)); cam = new THREE.Vector3(lerp(0.5, 0.15, k), lerp(0.4, 0.1, k), lerp(5.4, 4.6, k)); }
@@ -541,7 +541,7 @@ function s4(t) {
   torches.forEach((o, i) => { const f = 0.85 + 0.15 * Math.sin(t * 13 + i * 2) * Math.sin(t * 7.3 + i); o.fl.material.opacity = 0.8 * f; o.fl2.material.opacity = f; o.L.intensity = 14 * f; o.fl.scale.setScalar(0.9 * (0.9 + 0.1 * f)); });
   tombDust.userData.update(t, 1);
   mask.rotation.y = 0.15 * Math.sin(t * 0.4);
-  lblTut.position.set(0, 2.25, -0.3); K.popSprite(lblTut, t, tt + 0.3);
+  lblTut.position.set(0.14, 2.16, -0.3); K.popSprite(lblTut, t, tt + 0.3);
   lblYears.position.set(0, 1.5, -0.3); K.popSprite(lblYears, t, ty);
   const k = easeInOut((t - (tt - 0.7)) / 1.6);
   const cam = new THREE.Vector3(lerp(0.0, 0.25, k), lerp(1.35, 2.0, k), lerp(2.9, 0.95, k));
@@ -600,7 +600,7 @@ function s6(t) {
   const k6 = smooth((t - t6) / 0.4);
   goldRim.material.opacity = 0;
   lblMedal.position.set(0, base + 0.46, 0); K.popSprite(lblMedal, t, tme, ts);
-  lblSilver.position.set(0, base - 0.1, 0.12); K.popSprite(lblSilver, t, ts + 0.6);
+  lblSilver.position.set(0, base + 0.14, 0.12); K.popSprite(lblSilver, t, ts + 0.6);
   lbl6g.position.set(0, base + 0.5, 0.2); K.popSprite(lbl6g, t, t6);
   foilM.emissive.setHex(0xffb020); foilM.emissiveIntensity = 0.3 * k6 * (0.6 + 0.4 * Math.sin(t * 6));
   const k = smooth((t - T.s6) / (T.s7 - T.s6));
@@ -644,8 +644,8 @@ function s8(t) {
     const kd = easeBack((t - sw) / 0.6);
     diamond.position.set(0, base + 0.32 + 0.03 * Math.sin(t * 1.4), 0); diamond.rotation.set(0.25, t * 0.9, 0); diamond.scale.setScalar(Math.max(0.001, kd * 0.9));
     dGlints.forEach((g, i) => { const a = i * 1.05 + t * 0.9; g.position.set(Math.cos(a) * 0.18, base + 0.36 + 0.05 * Math.sin(i * 2), Math.sin(a) * 0.18 + 0.05); g.material.opacity = Math.max(0, Math.sin(t * 3 + i * 2.1)) * 0.9; g.scale.setScalar(0.08 + 0.05 * Math.sin(t * 5 + i)); });
-    lblNext.position.set(0, base + 0.66, 0); K.popSprite(lblNext, t, tn);
-    lblSub.position.set(0, base + 0.06, 0.32); K.popSprite(lblSub, t, tsb);
+    lblNext.position.set(0, base + 0.74, 0); K.popSprite(lblNext, t, tn);
+    lblSub.position.set(0, base + 0.63, 0); K.popSprite(lblSub, t, tsb);
   }
   const k = smooth((t - T.s8) / (T.card - T.s8));
   K.orbit(lerp(-0.2, 0.25, k), showD ? 1.5 : 1.65, base + 0.42, 0, base + (showD ? 0.32 : 0.22), 0, 40);
