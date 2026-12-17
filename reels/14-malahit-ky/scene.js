@@ -526,10 +526,10 @@ function s3(t) {
   growU.uShine.value = clamp((t - tcut - 1.1) / 1.5);
   if (t > tcut + 0.9) slab.rotation.set(-0.15 * pol, 0.35 * Math.sin((t - tcut) * 0.6) * pol, 0);
   ringHi.forEach((r, i) => { const c = MCENT[[0, 2, 4][i]]; r.position.set((c[0] - 0.5) * 1.14, (0.5 - c[1]) * 1.14, 0.065); const ph = ((t - tey) * 0.8 + i * 0.3) % 1; r.scale.setScalar(1 + ph * 1.5); r.material.opacity = t > tey ? 0.9 * (1 - ph) : 0; });
-  lblLay.position.set(0, 1.7, 0.1); K.popSprite(lblLay, t, tlay, ttr - 0.1);
-  lblMal2.position.set(-0.62, 1.72, 0.1); K.popSprite(lblMal2, t, ttr, tcut - 0.6);
-  lblTree.position.set(0.66, 1.72, 0.1); K.popSprite(lblTree, t, ttr + 0.2, tcut - 0.6);
-  lblEyes.position.set(0, 1.7, 0.1); K.popSprite(lblEyes, t, tey);
+  lblLay.position.set(0, 1.55, 0.1); K.popSprite(lblLay, t, tlay, ttr - 0.1);
+  lblMal2.position.set(-0.62, 1.66, 0.1); K.popSprite(lblMal2, t, ttr, tcut - 0.6);
+  lblTree.position.set(0.66, 1.66, 0.1); K.popSprite(lblTree, t, ttr + 0.2, tcut - 0.6);
+  lblEyes.position.set(0, 1.55, 0.1); K.popSprite(lblEyes, t, tey);
   labBokeh(t); labDust.userData.update(t, 1);
   const k = smooth((t - T.s3) / (T.s4 - T.s3)), kw = kt;
   const r = lerp(lerp(2.5, 2.3, k), 2.9, kw);
@@ -614,6 +614,8 @@ function s7(t) {
   lblRep.position.copy(fakeB.position).add(new THREE.Vector3(0, 0.25, 0)); K.popSprite(lblRep, t, trep, tpl - 0.1);
   lblPl.position.copy(fakeB.position).add(new THREE.Vector3(0, 0.25, 0)); K.popSprite(lblPl, t, tpl);
   xPl.position.copy(fakeB.position).add(new THREE.Vector3(0, 0.37, 0)); K.popSprite(xPl, t, tpl + 0.15);
+  const kz = Math.max(easeInOut((t - tr + 0.3) / 0.9) * (1 - easeInOut((t - tli + 0.4) / 0.9)), easeInOut((t - trep + 0.5) / 0.9));
+  for (const l of [lblCold, lblHeavy, okReal, lblLight, lblRep, lblPl, xPl]) l.position.x *= lerp(0.45, 1, kz);
   velBokeh(t); velDust.userData.update(t, 1);
   // camera: whole scale, close on the real bead for rings, then on the fake for the repeat
   const kr = easeInOut((t - tr + 0.3) / 0.9) * (1 - easeInOut((t - tli + 0.4) / 0.9)), kf = easeInOut((t - trep + 0.5) / 0.9);
