@@ -183,7 +183,7 @@ const rays = [];
   const mk = (c, r = 0.012) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 10), K.basic(c, { transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })); m.geometry.translate(0, 0.5, 0); lab.add(m); return m; };
   for (const j of [0, 1]) for (let i = 0; i < 4; i++) rays.push({ j, i, inn: mk(0xffffff), out: mk(j ? 0xffffff : 0x6aaaff, 0.016) });
 }
-const lblThin = K.labelSprite('ИЧКЕ → КӨК', { size: 0.09, color: '#8fc0ff' }), lblThick = K.labelSprite('КАЛЫҢ → АК', { size: 0.09 });
+const lblThin = K.labelSprite('ИЧКЕ → КӨК', { size: 0.07, color: '#8fc0ff' }), lblThick = K.labelSprite('КАЛЫҢ → АК', { size: 0.07 });
 lab.add(lblThin, lblThick);
 
 // ------------------------------------------------------------ D: Alps (s4)
@@ -361,7 +361,7 @@ function s1(t) {
 function s2(t) {
   const tf = mark('feld', 2, 1.5), tc = mark('cool', 2, 3.4), tt = mark('two', 2, 4.8), tl = mark('layers', 2, 7.2);
   labKey.intensity = 16; const cool = smooth((t - tc + 0.4) / 3.0);
-  shellMat.emissive.setHex(0xff6a1a).lerp(new THREE.Color(0x000000), cool); shellMat.emissiveIntensity = 1.2 * (1 - cool) + 0.0;
+  shellMat.emissive.setHex(0xff6a1a).lerp(new THREE.Color(0x000000), cool); shellMat.emissiveIntensity = 0.45 * (1 - cool) + 0.0;
   shellMat.color.setHex(0xffd0a0).lerp(new THREE.Color(0xe8eef6), cool);
   labBg.material.color.setHex(0xff7a2a).lerp(new THREE.Color(0x3a6aaa), cool); labBg.material.opacity = 0.35 - 0.15 * cool;
   thermoLiq.scale.y = lerp(0.85, 0.15, cool);
@@ -399,8 +399,8 @@ function s3(t) {
     r.out.position.copy(hit); r.out.lookAt(hit.x + 0.7, 2.2, 0.9); r.out.rotateX(Math.PI / 2); r.out.scale.set(1, 1.3 * kk, 1);
     r.out.material.color.setHex(r.j ? 0xffffff : 0x5a9aff).multiplyScalar(r.j ? 1 : 1 + 0.4 * smooth((t - tbl) / 0.5));
   });
-  lblThin.position.set(stacks[0].position.x, 0.18, 0.3); K.popSprite(lblThin, t, tb);
-  lblThick.position.set(0.6, 0.18, 0.3); K.popSprite(lblThick, t, tth + 0.5);
+  lblThin.position.set(stacks[0].position.x * 0.62, 0.12, 0.3); K.popSprite(lblThin, t, tb);
+  lblThick.position.set(0.38, 0.12, 0.3); K.popSprite(lblThick, t, tth + 0.5);
   labBokeh(t); labDust.userData.update(t, 1);
   const k = smooth((t - T.s3) / (T.s4 - T.s3));
   K.look(lerp(0.4, 0.2, k), 1.3, lerp(2.6, 3.1, k2), lerp(0, 0, k), 0.9, 0, 44);
@@ -494,8 +494,10 @@ function s7(t) {
   lblEven.position.set(0.3, 1.12, 0); K.popSprite(lblEven, t, tev, tfk - 0.1);
   lblOpal.position.set(0.3, 1.12, 0); K.popSprite(lblOpal, t, tfk);
   xOpal.position.set(0.3, 1.28, 0); K.popSprite(xOpal, t, tfk + 0.2);
-  ambient(t);
   const kr = easeInOut((t - tan + 0.5) / 0.9) * (1 - easeInOut((t - tbb + 0.6) / 0.9)), kf = easeInOut((t - tbb + 0.6) / 0.9);
+  if (kf > 0.15) lblReal2.visible = okReal.visible = false;
+  if (kr > 0.15) for (const l of [lblBub, lblEven, lblOpal, xOpal]) l.visible = false;
+  ambient(t);
   const fx = lerp(0, -0.3, kr) + lerp(0, 0.3, kf);
   const dist = lerp(2.5, 1.45, Math.max(kr, kf));
   K.look(fx + 0.12 * Math.sin(t * 0.4), 1.0, dist, fx, 0.8, 0, 40);
